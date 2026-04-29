@@ -25,6 +25,7 @@ import AdminGaleri from "@/pages/admin/galeri";
 import AdminLulusan from "@/pages/admin/lulusan";
 import AdminDiskon from "@/pages/admin/diskon";
 import AdminTryout from "@/pages/admin/tryout";
+import AdminApps from "@/pages/admin/apps";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -64,6 +65,7 @@ function Router() {
       <Route path="/admin/lulusan" component={AdminLulusan} />
       <Route path="/admin/diskon" component={AdminDiskon} />
       <Route path="/admin/tryout" component={AdminTryout} />
+      <Route path="/admin/apps" component={AdminApps} />
 
       <Route component={NotFound} />
     </Switch>

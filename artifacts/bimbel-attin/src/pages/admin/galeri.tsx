@@ -18,6 +18,7 @@ import {
   type Photo,
 } from "@workspace/api-client-react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { FileUpload } from "@/components/file-upload";
 
 const CATS = ["KBM", "Try Out", "Workshop", "Lainnya"];
 type FormState = { title: string; caption: string; cat: string; dataUrl: string; date: string };
@@ -80,7 +81,21 @@ export default function AdminGaleri() {
                 <SelectContent>{CATS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div><Label>URL Gambar</Label><Input value={form.dataUrl} onChange={(e) => setForm({ ...form, dataUrl: e.target.value })} placeholder="https://..." /></div>
+            <div>
+              <Label>Foto</Label>
+              <FileUpload
+                value={form.dataUrl}
+                onChange={(url) => setForm({ ...form, dataUrl: url })}
+                accept="image/*"
+                label="Pilih foto dari galeri"
+              />
+              <Input
+                className="mt-2"
+                value={form.dataUrl}
+                onChange={(e) => setForm({ ...form, dataUrl: e.target.value })}
+                placeholder="atau tempel URL gambar"
+              />
+            </div>
             <div><Label>Tanggal</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
             <div><Label>Caption</Label><Textarea value={form.caption} onChange={(e) => setForm({ ...form, caption: e.target.value })} rows={2} /></div>
             <Button type="submit" className="w-full">{editing ? "Simpan" : "Tambah"}</Button>

@@ -17,6 +17,7 @@ import {
   type Video,
 } from "@workspace/api-client-react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { FileUpload } from "@/components/file-upload";
 
 type FormState = { title: string; subject: string; level: string; description: string; dataUrl: string; date: string };
 const empty: FormState = { title: "", subject: "", level: "", description: "", dataUrl: "", date: "" };
@@ -77,7 +78,19 @@ export default function AdminVideo() {
               <div><Label>Mata Pelajaran</Label><Input value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
               <div><Label>Tingkat</Label><Input value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} /></div>
             </div>
-            <div><Label>URL YouTube</Label><Input value={form.dataUrl} onChange={(e) => setForm({ ...form, dataUrl: e.target.value })} placeholder="https://youtube.com/watch?v=..." /></div>
+            <div>
+              <Label>URL YouTube atau file video</Label>
+              <Input value={form.dataUrl} onChange={(e) => setForm({ ...form, dataUrl: e.target.value })} placeholder="https://youtube.com/watch?v=..." />
+              <div className="mt-2">
+                <FileUpload
+                  value={form.dataUrl.startsWith("/api/storage/") ? form.dataUrl : ""}
+                  onChange={(url) => setForm({ ...form, dataUrl: url })}
+                  accept="video/*"
+                  label="Pilih video dari galeri"
+                  preview="none"
+                />
+              </div>
+            </div>
             <div><Label>Tanggal</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
             <div><Label>Deskripsi</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} /></div>
             <Button type="submit" className="w-full">{editing ? "Simpan" : "Tambah"}</Button>

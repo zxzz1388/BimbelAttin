@@ -7,11 +7,14 @@
  */
 
 export * from "./adminStats";
+export * from "./app";
+export * from "./appInput";
 export * from "./branch";
 export * from "./branchInput";
 export * from "./discount";
 export * from "./discountInput";
 export * from "./discountValidation";
+export * from "./errorEnvelope";
 export * from "./errorResponse";
 export * from "./getAdminStatsParams";
 export * from "./graduate";
@@ -32,6 +35,8 @@ export * from "./tryout";
 export * from "./tryoutInput";
 export * from "./tryoutQuestion";
 export * from "./tryoutSummary";
+export * from "./uploadUrlRequest";
+export * from "./uploadUrlResponse";
 export * from "./validateDiscountParams";
 export * from "./video";
 export * from "./videoInput";

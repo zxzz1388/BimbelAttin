@@ -8,6 +8,87 @@
 import * as zod from "zod";
 
 /**
+ * @summary Request a presigned URL for file upload
+ */
+
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string().min(1),
+  size: zod.number().min(1),
+  contentType: zod.string().min(1),
+});
+
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string().url(),
+  objectPath: zod.string(),
+  metadata: zod
+    .object({
+      name: zod.string().min(1),
+      size: zod.number().min(1),
+      contentType: zod.string().min(1),
+    })
+    .optional(),
+});
+
+/**
+ * @summary Serve a public asset
+ */
+export const GetPublicObjectParams = zod.object({
+  filePath: zod.coerce.string(),
+});
+
+/**
+ * @summary Serve a private object entity
+ */
+export const GetStorageObjectParams = zod.object({
+  objectPath: zod.coerce.string(),
+});
+
+export const ListAppsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  url: zod.string(),
+  iconUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListAppsResponse = zod.array(ListAppsResponseItem);
+
+export const CreateAppBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  url: zod.string(),
+  iconUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+});
+
+export const UpdateAppParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateAppBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  url: zod.string(),
+  iconUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+});
+
+export const UpdateAppResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  url: zod.string(),
+  iconUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteAppParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({

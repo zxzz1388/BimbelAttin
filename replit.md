@@ -53,3 +53,15 @@ Auth state in `localStorage["bimbel-attin-auth"]`.
 **Seed**: `pnpm --filter @workspace/scripts run seed-bimbel`
 (seeds 11 branches, 3 discount codes, 6 videos, 7 photos, 3 graduate batches,
 3 try out packages with 5 questions each).
+
+**File Uploads**: Object Storage (App Storage) is provisioned. Admin can
+upload videos & photos directly from device gallery via the `FileUpload`
+component (`artifacts/bimbel-attin/src/components/file-upload.tsx`) which
+uses a presigned-URL flow against `/api/storage/uploads/request-url`.
+
+**Apps CRUD**: Super admin can manage external apps (name, URL, icon,
+category, description) at `/admin/apps`. Apps are listed alongside the
+Try Out card on the public `/aplikasi` page.
+
+**Typography**: Display font is Poppins ExtraBold (with Montserrat / Sora
+as fallbacks) — applied to all headings via the base layer. Body uses Inter.

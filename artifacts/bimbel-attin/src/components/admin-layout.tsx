@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useEffect, useState } from "react";
 import {
+  AppWindow,
   ClipboardList,
   GraduationCap,
   Image as ImageIcon,
@@ -11,7 +12,6 @@ import {
   PlayCircle,
   Tag,
   Trophy,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +27,7 @@ const ITEMS = [
   { href: "/admin/lulusan", label: "Lulusan", icon: Trophy, superOnly: true },
   { href: "/admin/diskon", label: "Diskon", icon: Tag, superOnly: true },
   { href: "/admin/tryout", label: "Try Out", icon: GraduationCap, superOnly: true },
+  { href: "/admin/apps", label: "Aplikasi", icon: AppWindow, superOnly: true },
 ];
 
 export function useRequireAuth(): LoginResult | null {

@@ -51,6 +51,7 @@
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
   --font-sans: var(--app-font-sans);
+  --font-display: var(--app-font-display);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -101,7 +102,8 @@
   --sidebar-accent-foreground: 0 0% 100%;
   --sidebar-ring: 43 80% 46%;
 
-  --app-font-sans: 'Inter', sans-serif;
+  --app-font-sans: 'Inter', system-ui, sans-serif;
+  --app-font-display: 'Poppins', 'Montserrat', 'Sora', system-ui, sans-serif;
   --radius: 0.5rem;
 }
 
@@ -156,6 +158,14 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--app-font-display);
+    letter-spacing: -0.02em;
+  }
+  .font-display {
+    font-family: var(--app-font-display);
+    letter-spacing: -0.02em;
   }
 }
 

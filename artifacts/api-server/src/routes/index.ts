@@ -9,6 +9,8 @@ import photosRouter from "./photos";
 import graduatesRouter from "./graduates";
 import discountsRouter from "./discounts";
 import tryoutsRouter from "./tryouts";
+import appsRouter from "./apps";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
@@ -22,5 +24,7 @@ router.use(photosRouter);
 router.use(graduatesRouter);
 router.use(discountsRouter);
 router.use(tryoutsRouter);
+router.use(appsRouter);
+router.use(storageRouter);
 
 export default router;
