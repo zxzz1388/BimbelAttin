@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Bimbel Attin Indonesia"
+version = "1.0.0"
+id = "artifacts/bimbel-attin"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24876
+
+[services.development]
+run = "pnpm --filter @workspace/bimbel-attin run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bimbel-attin", "run", "build" ]
+publicDir = "artifacts/bimbel-attin/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24876"
+BASE_PATH = "/"

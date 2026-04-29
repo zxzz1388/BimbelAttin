@@ -1,0 +1,129 @@
+import { Link, useLocation } from "wouter";
+import { useEffect, useState } from "react";
+import {
+  ClipboardList,
+  GraduationCap,
+  Image as ImageIcon,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  PlayCircle,
+  Tag,
+  Trophy,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { clearAuth, getAuth } from "@/lib/auth";
+import type { LoginResult } from "@workspace/api-client-react";
+
+const ITEMS = [
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/admin/pendaftaran", label: "Pendaftaran", icon: ClipboardList },
+  { href: "/admin/cabang", label: "Cabang", icon: MapPin, superOnly: true },
+  { href: "/admin/video", label: "Video", icon: PlayCircle, superOnly: true },
+  { href: "/admin/galeri", label: "Galeri", icon: ImageIcon, superOnly: true },
+  { href: "/admin/lulusan", label: "Lulusan", icon: Trophy, superOnly: true },
+  { href: "/admin/diskon", label: "Diskon", icon: Tag, superOnly: true },
+  { href: "/admin/tryout", label: "Try Out", icon: GraduationCap, superOnly: true },
+];
+
+export function useRequireAuth(): LoginResult | null {
+  const [auth, setAuthState] = useState<LoginResult | null>(null);
+  const [, setLocation] = useLocation();
+  useEffect(() => {
+    const a = getAuth();
+    if (!a) {
+      setLocation("/admin/login");
+    } else {
+      setAuthState(a);
+    }
+  }, [setLocation]);
+  return auth;
+}
+
+export function AdminLayout({ children, title }: { children: React.ReactNode; title?: string }) {
+  const auth = useRequireAuth();
+  const [location, setLocation] = useLocation();
+  const [open, setOpen] = useState(false);
+
+  if (!auth) {
+    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Memuat...</div>;
+  }
+
+  const items = ITEMS.filter((i) => !i.superOnly || auth.role === "super");
+
+  const handleLogout = () => {
+    clearAuth();
+    setLocation("/admin/login");
+  };
+
+  const Sidebar = (
+    <aside className="w-64 bg-card border-r flex flex-col h-full">
+      <div className="p-5 border-b">
+        <Link href="/" className="flex items-center gap-2 font-bold">
+          <span className="w-9 h-9 rounded-md bg-primary text-primary-foreground flex items-center justify-center">
+            <GraduationCap className="w-5 h-5" />
+          </span>
+          <span>
+            <span className="block text-primary leading-tight">Bimbel Attin</span>
+            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Admin Panel</span>
+          </span>
+        </Link>
+      </div>
+      <div className="px-5 py-4 border-b">
+        <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Login sebagai</p>
+        <p className="font-semibold text-sm">{auth.username}</p>
+        <Badge variant={auth.role === "super" ? "default" : "secondary"} className="mt-2 text-[10px]">
+          {auth.role === "super" ? "Super Admin" : auth.branchName ?? "Cabang"}
+        </Badge>
+      </div>
+      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        {items.map((it) => {
+          const active = it.exact ? location === it.href : location === it.href || location.startsWith(it.href + "/");
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              onClick={() => setOpen(false)}
+              className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                active ? "bg-primary text-primary-foreground" : "hover:bg-muted text-foreground/80"
+              }`}
+            >
+              <it.icon className="w-4 h-4" /> {it.label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="p-3 border-t">
+        <Button variant="ghost" className="w-full justify-start gap-2" onClick={handleLogout}>
+          <LogOut className="w-4 h-4" /> Logout
+        </Button>
+      </div>
+    </aside>
+  );
+
+  return (
+    <div className="min-h-screen bg-background flex">
+      <div className="hidden md:flex h-screen sticky top-0">{Sidebar}</div>
+      {open && (
+        <div className="md:hidden fixed inset-0 z-40 flex">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
+          <div className="relative h-full">{Sidebar}</div>
+        </div>
+      )}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="md:hidden border-b bg-card px-4 h-14 flex items-center justify-between sticky top-0 z-20">
+          <button onClick={() => setOpen(true)} className="p-2"><Menu className="w-5 h-5" /></button>
+          <span className="font-semibold">{title ?? "Admin"}</span>
+          <span className="w-9" />
+        </header>
+        <main className="flex-1 p-4 md:p-8">
+          {title && <h1 className="text-2xl md:text-3xl font-bold mb-6 hidden md:block">{title}</h1>}
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

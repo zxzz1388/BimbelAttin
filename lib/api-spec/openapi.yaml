@@ -3,20 +3,37 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Bimbel Attin Indonesia API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: branches
+    description: Branch operations
+  - name: registrations
+    description: Student registrations
+  - name: videos
+    description: Learning videos
+  - name: photos
+    description: Photo gallery
+  - name: graduates
+    description: PTN graduates records
+  - name: discounts
+    description: Discount codes
+  - name: tryouts
+    description: Try out packages
+  - name: auth
+    description: Admin authentication
+  - name: stats
+    description: Aggregated statistics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +41,532 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Public website statistics
+      responses:
+        "200":
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+
+  /stats/admin:
+    get:
+      operationId: getAdminStats
+      tags: [stats]
+      summary: Admin dashboard statistics
+      parameters:
+        - in: query
+          name: branchId
+          schema:
+            type: integer
+          required: false
+          description: Filter to a single branch (optional, omit for super admin)
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /auth/login:
+    post:
+      operationId: adminLogin
+      tags: [auth]
+      summary: Admin/branch login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResult"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /branches:
+    get:
+      operationId: listBranches
+      tags: [branches]
+      responses:
+        "200":
+          description: List of branches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+    post:
+      operationId: createBranch
+      tags: [branches]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BranchInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+  /branches/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getBranch
+      tags: [branches]
+      responses:
+        "200":
+          description: Branch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+    patch:
+      operationId: updateBranch
+      tags: [branches]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BranchInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+    delete:
+      operationId: deleteBranch
+      tags: [branches]
+      responses:
+        "204":
+          description: Deleted
+
+  /registrations:
+    get:
+      operationId: listRegistrations
+      tags: [registrations]
+      parameters:
+        - in: query
+          name: branchId
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: status
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of registrations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Registration"
+    post:
+      operationId: createRegistration
+      tags: [registrations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+  /registrations/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updateRegistration
+      tags: [registrations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationStatusInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+    delete:
+      operationId: deleteRegistration
+      tags: [registrations]
+      responses:
+        "204":
+          description: Deleted
+
+  /videos:
+    get:
+      operationId: listVideos
+      tags: [videos]
+      responses:
+        "200":
+          description: List of videos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Video"
+    post:
+      operationId: createVideo
+      tags: [videos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Video"
+  /videos/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updateVideo
+      tags: [videos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Video"
+    delete:
+      operationId: deleteVideo
+      tags: [videos]
+      responses:
+        "204":
+          description: Deleted
+
+  /photos:
+    get:
+      operationId: listPhotos
+      tags: [photos]
+      parameters:
+        - in: query
+          name: cat
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of photos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Photo"
+    post:
+      operationId: createPhoto
+      tags: [photos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhotoInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Photo"
+  /photos/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updatePhoto
+      tags: [photos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhotoInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Photo"
+    delete:
+      operationId: deletePhoto
+      tags: [photos]
+      responses:
+        "204":
+          description: Deleted
+
+  /graduates:
+    get:
+      operationId: listGraduates
+      tags: [graduates]
+      responses:
+        "200":
+          description: List of graduates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Graduate"
+    post:
+      operationId: createGraduate
+      tags: [graduates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GraduateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Graduate"
+  /graduates/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updateGraduate
+      tags: [graduates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GraduateInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Graduate"
+    delete:
+      operationId: deleteGraduate
+      tags: [graduates]
+      responses:
+        "204":
+          description: Deleted
+
+  /discounts:
+    get:
+      operationId: listDiscounts
+      tags: [discounts]
+      responses:
+        "200":
+          description: List of discounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Discount"
+    post:
+      operationId: createDiscount
+      tags: [discounts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscountInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Discount"
+  /discounts/validate:
+    get:
+      operationId: validateDiscount
+      tags: [discounts]
+      parameters:
+        - in: query
+          name: code
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscountValidation"
+  /discounts/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updateDiscount
+      tags: [discounts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscountInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Discount"
+    delete:
+      operationId: deleteDiscount
+      tags: [discounts]
+      responses:
+        "204":
+          description: Deleted
+
+  /tryouts:
+    get:
+      operationId: listTryouts
+      tags: [tryouts]
+      responses:
+        "200":
+          description: List of tryouts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TryoutSummary"
+    post:
+      operationId: createTryout
+      tags: [tryouts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TryoutInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tryout"
+  /tryouts/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getTryout
+      tags: [tryouts]
+      responses:
+        "200":
+          description: Tryout with questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tryout"
+    patch:
+      operationId: updateTryout
+      tags: [tryouts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TryoutInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tryout"
+    delete:
+      operationId: deleteTryout
+      tags: [tryouts]
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +574,493 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    StatsOverview:
+      type: object
+      properties:
+        totalBranches:
+          type: integer
+        totalProvinces:
+          type: integer
+        totalGraduates:
+          type: integer
+        totalRegistrations:
+          type: integer
+        totalVideos:
+          type: integer
+        totalPhotos:
+          type: integer
+      required: [totalBranches, totalProvinces, totalGraduates, totalRegistrations, totalVideos, totalPhotos]
+
+    AdminStats:
+      type: object
+      properties:
+        totalRegistrations:
+          type: integer
+        newRegistrations:
+          type: integer
+        approvedRegistrations:
+          type: integer
+        rejectedRegistrations:
+          type: integer
+        totalVideos:
+          type: integer
+        totalPhotos:
+          type: integer
+        totalGraduates:
+          type: integer
+        totalTryouts:
+          type: integer
+        recentRegistrations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Registration"
+      required: [totalRegistrations, newRegistrations, approvedRegistrations, rejectedRegistrations, totalVideos, totalPhotos, totalGraduates, totalTryouts, recentRegistrations]
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    LoginResult:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [super, branch]
+        branchId:
+          type: integer
+          nullable: true
+        branchName:
+          type: string
+          nullable: true
+        username:
+          type: string
+      required: [role, username]
+
+    Branch:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        city:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        province:
+          type: string
+          nullable: true
+        hours:
+          type: string
+          nullable: true
+        username:
+          type: string
+          nullable: true
+      required: [id, name]
+
+    BranchInput:
+      type: object
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        province:
+          type: string
+          nullable: true
+        hours:
+          type: string
+          nullable: true
+        username:
+          type: string
+          nullable: true
+        password:
+          type: string
+          nullable: true
+      required: [name]
+
+    Registration:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        school:
+          type: string
+          nullable: true
+        grade:
+          type: string
+          nullable: true
+        program:
+          type: string
+        branch:
+          type: string
+        branchId:
+          type: integer
+          nullable: true
+        message:
+          type: string
+          nullable: true
+        status:
+          type: string
+        discCode:
+          type: string
+          nullable: true
+        discPct:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, phone, program, branch, status, discPct, createdAt]
+
+    RegistrationInput:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        school:
+          type: string
+          nullable: true
+        grade:
+          type: string
+          nullable: true
+        program:
+          type: string
+        branch:
+          type: string
+        branchId:
+          type: integer
+          nullable: true
+        message:
+          type: string
+          nullable: true
+        discCode:
+          type: string
+          nullable: true
+        discPct:
+          type: integer
+          nullable: true
+      required: [name, phone, program, branch]
+
+    RegistrationStatusInput:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    Video:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+          nullable: true
+        dataUrl:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        level:
+          type: string
+          nullable: true
+        date:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, createdAt]
+
+    VideoInput:
+      type: object
+      properties:
+        title:
+          type: string
+        subject:
+          type: string
+          nullable: true
+        dataUrl:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        level:
+          type: string
+          nullable: true
+        date:
+          type: string
+          nullable: true
+      required: [title]
+
+    Photo:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        caption:
+          type: string
+          nullable: true
+        cat:
+          type: string
+          nullable: true
+        dataUrl:
+          type: string
+          nullable: true
+        date:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, createdAt]
+
+    PhotoInput:
+      type: object
+      properties:
+        title:
+          type: string
+        caption:
+          type: string
+          nullable: true
+        cat:
+          type: string
+          nullable: true
+        dataUrl:
+          type: string
+          nullable: true
+        date:
+          type: string
+          nullable: true
+      required: [title]
+
+    Graduate:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        year:
+          type: string
+          nullable: true
+        caption:
+          type: string
+          nullable: true
+        dataUrl:
+          type: string
+          nullable: true
+        count:
+          type: string
+          nullable: true
+        universities:
+          type: string
+          nullable: true
+        date:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, createdAt]
+
+    GraduateInput:
+      type: object
+      properties:
+        title:
+          type: string
+        year:
+          type: string
+          nullable: true
+        caption:
+          type: string
+          nullable: true
+        dataUrl:
+          type: string
+          nullable: true
+        count:
+          type: string
+          nullable: true
+        universities:
+          type: string
+          nullable: true
+        date:
+          type: string
+          nullable: true
+      required: [title]
+
+    Discount:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        pct:
+          type: integer
+        description:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+        used:
+          type: integer
+      required: [id, code, pct, active, used]
+
+    DiscountInput:
+      type: object
+      properties:
+        code:
+          type: string
+        pct:
+          type: integer
+        description:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+      required: [code, pct]
+
+    DiscountValidation:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        code:
+          type: string
+          nullable: true
+        pct:
+          type: integer
+          nullable: true
+        description:
+          type: string
+          nullable: true
+      required: [valid]
+
+    TryoutQuestion:
+      type: object
+      properties:
+        q:
+          type: string
+        opts:
+          type: array
+          items:
+            type: string
+        ans:
+          type: integer
+        exp:
+          type: string
+          nullable: true
+      required: [q, opts, ans]
+
+    TryoutSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        cat:
+          type: string
+          nullable: true
+        duration:
+          type: integer
+          nullable: true
+        questionCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, questionCount, createdAt]
+
+    Tryout:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        cat:
+          type: string
+          nullable: true
+        duration:
+          type: integer
+          nullable: true
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/TryoutQuestion"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, questions, createdAt]
+
+    TryoutInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        cat:
+          type: string
+          nullable: true
+        duration:
+          type: integer
+          nullable: true
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/TryoutQuestion"
+      required: [title, questions]

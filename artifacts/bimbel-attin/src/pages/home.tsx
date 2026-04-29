@@ -1,0 +1,345 @@
+import { Link } from "wouter";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  BookOpen,
+  GraduationCap,
+  Image as ImageIcon,
+  MapPin,
+  PlayCircle,
+  Sparkles,
+  Trophy,
+  Users,
+} from "lucide-react";
+import {
+  useGetStatsOverview,
+  useListBranches,
+  useListGraduates,
+  useListVideos,
+} from "@workspace/api-client-react";
+import { SiteLayout } from "@/components/site-layout";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { youtubeThumb } from "@/lib/youtube";
+
+const fadeUp = {
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.5 },
+};
+
+export default function Home() {
+  const { data: stats } = useGetStatsOverview();
+  const { data: branches } = useListBranches();
+  const { data: videos } = useListVideos();
+  const { data: graduates } = useListGraduates();
+
+  const featuredVideos = (videos ?? []).slice(0, 3);
+  const featuredGraduates = (graduates ?? []).slice(0, 3);
+
+  return (
+    <SiteLayout>
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-background to-secondary/10" />
+        <div className="absolute top-32 -right-32 w-96 h-96 rounded-full bg-primary/20 blur-3xl" />
+        <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-secondary/20 blur-3xl" />
+        <div className="relative container mx-auto px-4 pt-20 pb-24 md:pt-28 md:pb-32">
+          <div className="max-w-3xl">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+              <Badge variant="secondary" className="mb-6 px-3 py-1 text-sm gap-2">
+                <Sparkles className="w-3.5 h-3.5" /> Persiapan UTBK/SNBT 2026
+              </Badge>
+            </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="text-4xl md:text-6xl font-bold tracking-tight mb-6 leading-[1.05]"
+            >
+              Langkah Pasti Menuju{" "}
+              <span className="text-primary">PTN Impian</span>{" "}
+              <span className="text-secondary">Anda</span>.
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl"
+            >
+              Bimbingan belajar terpercaya dengan {stats?.totalBranches ?? 11} cabang di Sumatera Barat & Bengkulu.
+              Metode modern, pengajar berpengalaman, dan ribuan alumni yang telah lolos PTN ternama.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="flex flex-wrap gap-3"
+            >
+              <Button asChild size="lg" className="gap-2">
+                <Link href="/daftar">
+                  Daftar Sekarang <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/program">Lihat Program</Link>
+              </Button>
+              <Button asChild size="lg" variant="ghost">
+                <Link href="/aplikasi">Coba Try Out Online</Link>
+              </Button>
+            </motion.div>
+          </div>
+
+          {/* Stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-16"
+          >
+            {[
+              { label: "Cabang", value: stats?.totalBranches ?? 11, icon: MapPin },
+              { label: "Video Belajar", value: stats?.totalVideos ?? 0, icon: PlayCircle },
+              { label: "Foto Kegiatan", value: stats?.totalPhotos ?? 0, icon: ImageIcon },
+              { label: "Angkatan Lulusan", value: stats?.totalGraduates ?? 0, icon: Trophy },
+              { label: "Pendaftar", value: stats?.totalRegistrations ?? 0, icon: Users },
+            ].map((s) => (
+              <Card key={s.label} className="border-border/50 hover-elevate">
+                <CardContent className="p-5">
+                  <s.icon className="w-5 h-5 text-primary mb-3" />
+                  <div className="text-3xl font-bold">{s.value}</div>
+                  <div className="text-xs text-muted-foreground uppercase tracking-wider mt-1">{s.label}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Programs */}
+      <section className="container mx-auto px-4 py-20">
+        <motion.div {...fadeUp} className="max-w-2xl mb-12">
+          <Badge variant="outline" className="mb-3">Program Unggulan</Badge>
+          <h2 className="text-3xl md:text-4xl font-bold mb-3">Dua jalur, satu tujuan: PTN.</h2>
+          <p className="text-muted-foreground">
+            Pilih program yang paling sesuai dengan ritme belajarmu, dari kelas reguler yang fleksibel
+            hingga kelas intensif penuh menjelang ujian.
+          </p>
+        </motion.div>
+        <div className="grid md:grid-cols-2 gap-6">
+          <motion.div {...fadeUp} transition={{ duration: 0.5 }}>
+            <Card className="h-full border-2 hover-elevate">
+              <CardContent className="p-8">
+                <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-5">
+                  <BookOpen className="w-6 h-6" />
+                </div>
+                <h3 className="text-2xl font-bold mb-2">Program Reguler</h3>
+                <p className="text-muted-foreground mb-5">
+                  Kelas mingguan dengan jadwal fleksibel, cocok untuk siswa SMP & SMA yang ingin
+                  belajar konsisten sepanjang tahun.
+                </p>
+                <ul className="space-y-2 text-sm mb-6">
+                  <li className="flex gap-2"><span className="text-primary">•</span> 2–3 pertemuan per minggu</li>
+                  <li className="flex gap-2"><span className="text-primary">•</span> Modul lengkap & latihan soal</li>
+                  <li className="flex gap-2"><span className="text-primary">•</span> Tryout berkala</li>
+                </ul>
+                <Button asChild variant="outline">
+                  <Link href="/program">Pelajari lebih lanjut</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+          <motion.div {...fadeUp} transition={{ duration: 0.5, delay: 0.1 }}>
+            <Card className="h-full border-2 border-secondary/40 bg-gradient-to-br from-secondary/5 to-transparent hover-elevate">
+              <CardContent className="p-8">
+                <div className="w-12 h-12 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center mb-5">
+                  <Trophy className="w-6 h-6" />
+                </div>
+                <h3 className="text-2xl font-bold mb-2">Program Intensif</h3>
+                <p className="text-muted-foreground mb-5">
+                  Persiapan penuh menjelang UTBK/SNBT, dengan materi padat,
+                  drilling soal, dan simulasi try out berskala nasional.
+                </p>
+                <ul className="space-y-2 text-sm mb-6">
+                  <li className="flex gap-2"><span className="text-secondary">•</span> Kelas harian</li>
+                  <li className="flex gap-2"><span className="text-secondary">•</span> Drilling 1.000+ soal</li>
+                  <li className="flex gap-2"><span className="text-secondary">•</span> Simulasi UTBK mingguan</li>
+                </ul>
+                <Button asChild>
+                  <Link href="/program">Pelajari lebih lanjut</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Branches */}
+      <section className="bg-muted/30 py-20">
+        <div className="container mx-auto px-4">
+          <motion.div {...fadeUp} className="max-w-2xl mb-10">
+            <Badge variant="outline" className="mb-3">Jaringan Cabang</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">{branches?.length ?? 11} cabang siap menyambutmu.</h2>
+            <p className="text-muted-foreground">
+              Tersebar di Sumatera Barat dan Bengkulu, dekat dengan rumahmu.
+            </p>
+          </motion.div>
+          <div className="flex flex-wrap gap-3">
+            {(branches ?? []).map((b, i) => (
+              <motion.div
+                key={b.id}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: i * 0.03 }}
+              >
+                <Link
+                  href="/cabang"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card hover:border-primary hover:text-primary transition-colors text-sm font-medium"
+                >
+                  <MapPin className="w-3.5 h-3.5" /> {b.name}
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+          <div className="mt-8">
+            <Button asChild variant="outline">
+              <Link href="/cabang">Lihat semua cabang <ArrowRight className="w-4 h-4 ml-1" /></Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Videos */}
+      {featuredVideos.length > 0 && (
+        <section className="container mx-auto px-4 py-20">
+          <motion.div {...fadeUp} className="flex items-end justify-between mb-10">
+            <div className="max-w-2xl">
+              <Badge variant="outline" className="mb-3">Materi Belajar</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-3">Video pembelajaran terbaru.</h2>
+              <p className="text-muted-foreground">Akses materi dari pengajar Bimbel Attin, kapan saja.</p>
+            </div>
+            <Button asChild variant="ghost" className="hidden md:inline-flex">
+              <Link href="/video">Lihat semua <ArrowRight className="w-4 h-4 ml-1" /></Link>
+            </Button>
+          </motion.div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {featuredVideos.map((v, i) => {
+              const thumb = youtubeThumb(v.dataUrl);
+              return (
+                <motion.div
+                  key={v.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.1 }}
+                >
+                  <Link href="/video">
+                    <Card className="overflow-hidden hover-elevate group">
+                      <div className="aspect-video bg-muted relative overflow-hidden">
+                        {thumb ? (
+                          <img src={thumb} alt={v.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <PlayCircle className="w-12 h-12 text-muted-foreground" />
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <PlayCircle className="w-14 h-14 text-white" />
+                        </div>
+                      </div>
+                      <CardContent className="p-5">
+                        <Badge variant="secondary" className="mb-2">{v.subject}</Badge>
+                        <h3 className="font-semibold leading-snug mb-1">{v.title}</h3>
+                        <p className="text-xs text-muted-foreground">{v.level}</p>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Graduates */}
+      {featuredGraduates.length > 0 && (
+        <section className="bg-gradient-to-br from-primary/5 via-background to-secondary/5 py-20">
+          <div className="container mx-auto px-4">
+            <motion.div {...fadeUp} className="max-w-2xl mb-10">
+              <Badge variant="outline" className="mb-3">Lulusan Kami</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-3">Ribuan alumni di kampus terbaik Indonesia.</h2>
+              <p className="text-muted-foreground">UI, ITB, UGM, UNAND, UNP, dan banyak lagi.</p>
+            </motion.div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {featuredGraduates.map((g, i) => (
+                <motion.div
+                  key={g.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.1 }}
+                >
+                  <Card className="h-full hover-elevate">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                          <GraduationCap className="w-6 h-6" />
+                        </div>
+                        <Badge variant="secondary">{g.year}</Badge>
+                      </div>
+                      <div className="text-4xl font-bold text-primary">{g.count}</div>
+                      <p className="text-sm text-muted-foreground mt-1 mb-3">siswa lolos PTN</p>
+                      <p className="text-sm">{g.caption}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+            <div className="mt-8">
+              <Button asChild variant="outline">
+                <Link href="/lulusan">Lihat semua angkatan <ArrowRight className="w-4 h-4 ml-1" /></Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* CTA */}
+      <section className="container mx-auto px-4 py-20">
+        <Card className="overflow-hidden border-2">
+          <div className="grid md:grid-cols-2">
+            <div className="p-10 md:p-14">
+              <Badge variant="secondary" className="mb-4">Mulai Sekarang</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                Siap memulai perjalanan menuju PTN?
+              </h2>
+              <p className="text-muted-foreground mb-6">
+                Daftar dalam 2 menit. Tim Bimbel Attin akan langsung menghubungi Anda
+                via WhatsApp untuk informasi jadwal dan biaya.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <Link href="/daftar">Daftar Sekarang</Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <Link href="/cabang">Hubungi Cabang</Link>
+                </Button>
+              </div>
+            </div>
+            <div className="bg-gradient-to-br from-primary to-primary/70 p-10 md:p-14 text-primary-foreground flex flex-col justify-center">
+              <Trophy className="w-10 h-10 mb-4 opacity-80" />
+              <p className="text-xl md:text-2xl font-medium leading-snug">
+                "Bimbel Attin bukan sekadar tempat les, tapi keluarga kedua yang
+                mengantar saya sampai ke ITB."
+              </p>
+              <p className="mt-4 text-sm opacity-80">— Alumni Angkatan 2024</p>
+            </div>
+          </div>
+        </Card>
+      </section>
+    </SiteLayout>
+  );
+}

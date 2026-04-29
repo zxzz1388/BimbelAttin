@@ -1,0 +1,30 @@
+import {
+  pgTable,
+  text,
+  serial,
+  integer,
+  jsonb,
+  timestamp,
+} from "drizzle-orm/pg-core";
+
+export type TryoutQuestion = {
+  q: string;
+  opts: string[];
+  ans: number;
+  exp?: string | null;
+};
+
+export const tryoutsTable = pgTable("tryouts", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  cat: text("cat"),
+  duration: integer("duration"),
+  questions: jsonb("questions").notNull().$type<TryoutQuestion[]>(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export type Tryout = typeof tryoutsTable.$inferSelect;
+export type InsertTryout = typeof tryoutsTable.$inferInsert;
