@@ -88,54 +88,59 @@ export default function Home() {
         <motion.div style={{ y: heroBgY }} className="absolute inset-0 w-full h-[130%] -top-[15%]">
           <img src={imgKelas} alt="Kelas Bimbel Attin" className="w-full h-full object-cover" draggable={false} />
         </motion.div>
-        {/* Dark overlay gradient */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/80 to-black/40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
+        {/* Very light vignette — photo stays clearly visible */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20" />
 
         <div className="relative z-10 container mx-auto px-4 pt-24 pb-28 md:pt-32 md:pb-36">
-          <div className="max-w-2xl">
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-              <Badge className="mb-6 px-3 py-1 text-sm gap-2 bg-primary/90 text-white border-transparent">
+          {/* Text on localized dark glass panel — left half only */}
+          <div className="max-w-xl">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="bg-black/55 backdrop-blur-md rounded-2xl p-7 md:p-10 border border-white/10 shadow-2xl"
+            >
+              <Badge className="mb-5 px-3 py-1 text-sm gap-2 bg-primary text-white border-transparent">
                 <Sparkles className="w-3.5 h-3.5" /> Persiapan UTBK/SNBT 2026
               </Badge>
-            </motion.div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.1 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 leading-[1.05] text-white"
-            >
-              Langkah Pasti{" "}
-              <span className="text-primary">Menuju PTN</span>{" "}
-              <span className="text-secondary">Impian Anda.</span>
-            </motion.h1>
+              <motion.h1
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.1 }}
+                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-5 leading-[1.08] text-white"
+              >
+                Langkah Pasti{" "}
+                <span className="text-primary">Menuju PTN</span>{" "}
+                <span className="text-secondary">Impian Anda.</span>
+              </motion.h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-base md:text-lg text-white/80 mb-8 max-w-xl"
-            >
-              Bimbingan belajar terpercaya dengan {stats?.totalBranches ?? 11} cabang di Sumatera Barat &amp; Bengkulu.
-              Metode modern, pengajar berpengalaman, dan ribuan alumni yang telah lolos PTN ternama.
-            </motion.p>
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="text-sm md:text-base text-white/85 mb-7"
+              >
+                Bimbingan belajar terpercaya dengan {stats?.totalBranches ?? 11} cabang di Sumatera Barat &amp; Bengkulu.
+                Metode modern, pengajar berpengalaman, dan ribuan alumni yang telah lolos PTN ternama.
+              </motion.p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="flex flex-wrap gap-3"
-            >
-              <Button asChild size="lg" className="gap-2 shadow-lg">
-                <Link href="/daftar">Daftar Sekarang <ArrowRight className="w-4 h-4" /></Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/10 hover:text-white">
-                <Link href="/program">Lihat Program</Link>
-              </Button>
-              <Button asChild size="lg" variant="ghost" className="text-white/80 hover:text-white hover:bg-white/10">
-                <Link href="/aplikasi">Coba Try Out Online</Link>
-              </Button>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="flex flex-wrap gap-3"
+              >
+                <Button asChild size="lg" className="gap-2 shadow-lg">
+                  <Link href="/daftar">Daftar Sekarang <ArrowRight className="w-4 h-4" /></Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/10 hover:text-white">
+                  <Link href="/program">Lihat Program</Link>
+                </Button>
+                <Button asChild size="lg" variant="ghost" className="text-white/80 hover:text-white hover:bg-white/10">
+                  <Link href="/aplikasi">Coba Try Out Online</Link>
+                </Button>
+              </motion.div>
             </motion.div>
           </div>
 
@@ -226,16 +231,16 @@ export default function Home() {
       {/* ── PARALLAX BANNER — Konsultasi Jurusan ── */}
       <ParallaxSection
         img={imgKonsultasi}
-        overlayClass="bg-gradient-to-r from-black/80 via-black/60 to-black/35"
-        minHeight="min-h-[360px] md:min-h-[460px]"
+        overlayClass="bg-black/15"
+        minHeight="min-h-[380px] md:min-h-[480px]"
       >
-        <div className="py-12 md:py-16 max-w-xl">
-          <motion.div {...fadeUp}>
+        <div className="py-12 md:py-16 flex">
+          <motion.div {...fadeUp} className="bg-black/60 backdrop-blur-md rounded-2xl p-7 md:p-10 border border-white/10 shadow-2xl max-w-lg">
             <Badge className="mb-5 bg-secondary text-secondary-foreground border-transparent">Layanan Eksklusif</Badge>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
+            <h2 className="text-2xl md:text-4xl font-extrabold text-white mb-4 leading-tight">
               Konsultasi Jurusan<br />Bersama Pakar Kami.
             </h2>
-            <p className="text-white/75 text-base md:text-lg mb-7">
+            <p className="text-white/80 text-sm md:text-base mb-7">
               Rencanakan masa depanmu bersama konselor berpengalaman Bimbel Attin.
               Temukan jurusan PTN terbaik sesuai potensi dan impianmu.
             </p>
@@ -334,16 +339,16 @@ export default function Home() {
       {/* ── PARALLAX BANNER — Try Out ── */}
       <ParallaxSection
         img={imgTryout}
-        overlayClass="bg-gradient-to-r from-primary/85 via-primary/65 to-black/40"
-        minHeight="min-h-[340px] md:min-h-[440px]"
+        overlayClass="bg-black/10"
+        minHeight="min-h-[380px] md:min-h-[460px]"
       >
-        <div className="py-12 md:py-16 max-w-xl">
-          <motion.div {...fadeUp}>
+        <div className="py-12 md:py-16 flex justify-end">
+          <motion.div {...fadeUp} className="bg-primary/80 backdrop-blur-md rounded-2xl p-7 md:p-10 border border-white/15 shadow-2xl max-w-lg">
             <Badge className="mb-5 bg-white/20 text-white border-transparent">Try Out Online</Badge>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4 leading-tight">
+            <h2 className="text-2xl md:text-4xl font-extrabold text-white mb-4 leading-tight">
               Uji Kemampuanmu<br />Sekarang Juga!
             </h2>
-            <p className="text-white/80 text-base md:text-lg mb-7">
+            <p className="text-white/85 text-sm md:text-base mb-7">
               Berlatih, terbiasa, berprestasi. Ribuan soal UTBK/SNBT terstruktur
               dengan pembahasan lengkap dari pengajar Bimbel Attin.
             </p>
@@ -351,7 +356,7 @@ export default function Home() {
               <Button asChild size="lg" variant="secondary" className="gap-2">
                 <Link href="/tryout">Mulai Try Out <ArrowRight className="w-4 h-4" /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/10 hover:text-white">
+              <Button asChild size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/15 hover:text-white">
                 <Link href="/aplikasi">Lihat Semua Paket</Link>
               </Button>
             </div>
