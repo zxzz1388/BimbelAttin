@@ -12,4 +12,6 @@ export interface LoginResult {
   branchId?: number | null;
   branchName?: string | null;
   username: string;
+  discCode?: string | null;
+  marketingName?: string | null;
 }

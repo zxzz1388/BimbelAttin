@@ -62,6 +62,7 @@ export type LoginResultRole =
 export const LoginResultRole = {
   super: "super",
   branch: "branch",
+  marketing: "marketing",
 } as const;
 
 export interface LoginResult {
@@ -69,6 +70,8 @@ export interface LoginResult {
   branchId?: number | null;
   branchName?: string | null;
   username: string;
+  discCode?: string | null;
+  marketingName?: string | null;
 }
 
 export interface Branch {
@@ -276,6 +279,7 @@ export type GetAdminStatsParams = {
 export type ListRegistrationsParams = {
   branchId?: number;
   status?: string;
+  discCode?: string;
 };
 
 export type ListPhotosParams = {

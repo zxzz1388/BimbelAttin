@@ -9,4 +9,5 @@
 export type ListRegistrationsParams = {
   branchId?: number;
   status?: string;
+  discCode?: string;
 };

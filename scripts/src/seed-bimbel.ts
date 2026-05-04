@@ -1,4 +1,4 @@
-import { db, branchesTable, discountsTable, videosTable, photosTable, graduatesTable, tryoutsTable, pool } from "@workspace/db";
+import { db, branchesTable, discountsTable, videosTable, photosTable, graduatesTable, tryoutsTable, marketingTable, pool } from "@workspace/db";
 import { sql } from "drizzle-orm";
 
 async function main() {
@@ -10,6 +10,7 @@ async function main() {
   await db.execute(sql`TRUNCATE TABLE photos RESTART IDENTITY CASCADE`);
   await db.execute(sql`TRUNCATE TABLE graduates RESTART IDENTITY CASCADE`);
   await db.execute(sql`TRUNCATE TABLE tryouts RESTART IDENTITY CASCADE`);
+  await db.execute(sql`TRUNCATE TABLE marketing RESTART IDENTITY CASCADE`);
 
   await db.insert(branchesTable).values([
     { name: "Bimbel Attin Padang 1", city: "Padang", province: "Sumatera Barat", address: "Jl. Sawahan No. 12, Padang Timur", phone: "6281234567001", hours: "Senin–Sabtu, 08.00–20.00 WIB", username: "padang1", password: "padang1" },
@@ -96,6 +97,12 @@ async function main() {
         { q: "Sinonim kata 'BIJAKSANA' adalah...", opts: ["Cerdik", "Arif", "Pintar", "Pandai"], ans: 1, exp: "Bijaksana paling dekat dengan 'arif'." },
       ],
     },
+  ]);
+
+  await db.insert(marketingTable).values([
+    { name: "Rina Marlina", username: "marketing1", password: "marketing1", discCode: "MARKETING10" },
+    { name: "Budi Santoso", username: "marketing2", password: "marketing2", discCode: "REFERRAL15" },
+    { name: "Sari Dewi", username: "marketing3", password: "marketing3", discCode: "EARLYBIRD20" },
   ]);
 
   console.log("Seed selesai.");

@@ -2,9 +2,20 @@ import { AdminLayout, useRequireAuth } from "@/components/admin-layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { useGetAdminStats } from "@workspace/api-client-react";
 import { CheckCircle2, ClipboardList, FileText, XCircle } from "lucide-react";
+import { useEffect } from "react";
+import { useLocation } from "wouter";
 
 export default function AdminDashboard() {
   const auth = useRequireAuth();
+  const [, setLocation] = useLocation();
+
+  // Marketing accounts have no dashboard — redirect directly to pendaftaran
+  useEffect(() => {
+    if (auth?.role === "marketing") {
+      setLocation("/admin/pendaftaran");
+    }
+  }, [auth, setLocation]);
+
   const params = auth?.role === "branch" && auth.branchId ? { branchId: auth.branchId } : undefined;
   const { data } = useGetAdminStats(params);
 
@@ -36,6 +47,8 @@ export default function AdminDashboard() {
           <p className="text-sm text-muted-foreground">
             {auth?.role === "super"
               ? "Anda memiliki akses penuh ke seluruh modul admin Bimbel Attin Indonesia."
+              : auth?.role === "marketing"
+              ? "Mengarahkan ke halaman pendaftaran..."
               : `Anda dapat mengelola pendaftaran cabang ${auth?.branchName}.`}
           </p>
         </CardContent>

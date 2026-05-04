@@ -19,15 +19,15 @@ import { clearAuth, getAuth } from "@/lib/auth";
 import type { LoginResult } from "@workspace/api-client-react";
 
 const ITEMS = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/pendaftaran", label: "Pendaftaran", icon: ClipboardList },
-  { href: "/admin/cabang", label: "Cabang", icon: MapPin, superOnly: true },
-  { href: "/admin/video", label: "Video", icon: PlayCircle, superOnly: true },
-  { href: "/admin/galeri", label: "Galeri", icon: ImageIcon, superOnly: true },
-  { href: "/admin/lulusan", label: "Lulusan", icon: Trophy, superOnly: true },
-  { href: "/admin/diskon", label: "Diskon", icon: Tag, superOnly: true },
-  { href: "/admin/tryout", label: "Try Out", icon: GraduationCap, superOnly: true },
-  { href: "/admin/apps", label: "Aplikasi", icon: AppWindow, superOnly: true },
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, roles: ["super", "branch"] },
+  { href: "/admin/pendaftaran", label: "Pendaftaran", icon: ClipboardList, roles: ["super", "branch", "marketing"] },
+  { href: "/admin/cabang", label: "Cabang", icon: MapPin, roles: ["super"] },
+  { href: "/admin/video", label: "Video", icon: PlayCircle, roles: ["super"] },
+  { href: "/admin/galeri", label: "Galeri", icon: ImageIcon, roles: ["super"] },
+  { href: "/admin/lulusan", label: "Lulusan", icon: Trophy, roles: ["super"] },
+  { href: "/admin/diskon", label: "Diskon", icon: Tag, roles: ["super"] },
+  { href: "/admin/tryout", label: "Try Out", icon: GraduationCap, roles: ["super"] },
+  { href: "/admin/apps", label: "Aplikasi", icon: AppWindow, roles: ["super"] },
 ];
 
 export function useRequireAuth(): LoginResult | null {
@@ -44,6 +44,18 @@ export function useRequireAuth(): LoginResult | null {
   return auth;
 }
 
+function roleLabel(auth: LoginResult): string {
+  if (auth.role === "super") return "Super Admin";
+  if (auth.role === "marketing") return `Marketing${auth.marketingName ? ` — ${auth.marketingName}` : ""}`;
+  return auth.branchName ?? "Cabang";
+}
+
+function roleBadgeVariant(role: string): "default" | "secondary" | "outline" {
+  if (role === "super") return "default";
+  if (role === "marketing") return "outline";
+  return "secondary";
+}
+
 export function AdminLayout({ children, title }: { children: React.ReactNode; title?: string }) {
   const auth = useRequireAuth();
   const [location, setLocation] = useLocation();
@@ -53,8 +65,9 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
     return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Memuat...</div>;
   }
 
-  const items = ITEMS.filter((i) => !i.superOnly || auth.role === "super");
+  const items = ITEMS.filter((i) => i.roles.includes(auth.role));
 
+  // Marketing users landing: redirect to pendaftaran automatically
   const handleLogout = () => {
     clearAuth();
     setLocation("/admin/login");
@@ -76,9 +89,12 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
       <div className="px-5 py-4 border-b">
         <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Login sebagai</p>
         <p className="font-semibold text-sm">{auth.username}</p>
-        <Badge variant={auth.role === "super" ? "default" : "secondary"} className="mt-2 text-[10px]">
-          {auth.role === "super" ? "Super Admin" : auth.branchName ?? "Cabang"}
+        <Badge variant={roleBadgeVariant(auth.role)} className="mt-2 text-[10px]">
+          {roleLabel(auth)}
         </Badge>
+        {auth.role === "marketing" && auth.discCode && (
+          <p className="text-[11px] text-muted-foreground mt-1">Kode: <span className="font-mono font-semibold text-foreground">{auth.discCode}</span></p>
+        )}
       </div>
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
         {items.map((it) => {

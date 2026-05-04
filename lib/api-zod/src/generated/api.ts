@@ -155,10 +155,12 @@ export const AdminLoginBody = zod.object({
 });
 
 export const AdminLoginResponse = zod.object({
-  role: zod.enum(["super", "branch"]),
+  role: zod.enum(["super", "branch", "marketing"]),
   branchId: zod.number().nullish(),
   branchName: zod.string().nullish(),
   username: zod.string(),
+  discCode: zod.string().nullish(),
+  marketingName: zod.string().nullish(),
 });
 
 export const ListBranchesResponseItem = zod.object({
@@ -232,6 +234,7 @@ export const DeleteBranchParams = zod.object({
 export const ListRegistrationsQueryParams = zod.object({
   branchId: zod.coerce.number().optional(),
   status: zod.coerce.string().optional(),
+  discCode: zod.coerce.string().optional(),
 });
 
 export const ListRegistrationsResponseItem = zod.object({

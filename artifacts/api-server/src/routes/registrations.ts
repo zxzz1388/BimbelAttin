@@ -20,6 +20,9 @@ router.get("/registrations", async (req, res) => {
   if (params.status) {
     conditions.push(eq(registrationsTable.status, params.status));
   }
+  if (params.discCode) {
+    conditions.push(eq(registrationsTable.discCode, params.discCode));
+  }
   const where = conditions.length ? and(...conditions) : undefined;
   const rows = await db
     .select()

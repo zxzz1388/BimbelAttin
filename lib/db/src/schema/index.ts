@@ -6,3 +6,4 @@ export * from "./graduates";
 export * from "./discounts";
 export * from "./tryouts";
 export * from "./apps";
+export * from "./marketing";

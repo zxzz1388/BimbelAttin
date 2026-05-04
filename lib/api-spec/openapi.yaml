@@ -327,6 +327,11 @@ paths:
           schema:
             type: string
           required: false
+        - in: query
+          name: discCode
+          schema:
+            type: string
+          required: false
       responses:
         "200":
           description: List of registrations
@@ -782,7 +787,7 @@ components:
       properties:
         role:
           type: string
-          enum: [super, branch]
+          enum: [super, branch, marketing]
         branchId:
           type: integer
           nullable: true
@@ -791,6 +796,12 @@ components:
           nullable: true
         username:
           type: string
+        discCode:
+          type: string
+          nullable: true
+        marketingName:
+          type: string
+          nullable: true
       required: [role, username]
 
     Branch:

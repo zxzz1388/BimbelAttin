@@ -12,4 +12,5 @@ export type LoginResultRole =
 export const LoginResultRole = {
   super: "super",
   branch: "branch",
+  marketing: "marketing",
 } as const;
