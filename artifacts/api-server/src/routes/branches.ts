@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, branchesTable } from "@workspace/db";
+import { db, branchesTable, marketingTable } from "@workspace/db";
 import { asc, eq } from "drizzle-orm";
 import {
   ListBranchesResponse,
@@ -35,7 +35,8 @@ router.get("/branches/:id", async (req, res) => {
   res.json(data);
 });
 
-router.put("/branches/:id", async (req, res) => {
+// PATCH — matches OpenAPI spec operationId: updateBranch
+router.patch("/branches/:id", async (req, res) => {
   const id = Number(req.params.id);
   const body = UpdateBranchBody.parse(req.body);
   const [row] = await db
@@ -55,6 +56,33 @@ router.delete("/branches/:id", async (req, res) => {
   const id = Number(req.params.id);
   await db.delete(branchesTable).where(eq(branchesTable.id, id));
   res.status(204).send();
+});
+
+// Super admin: view all branch + marketing credentials
+router.get("/admin/credentials", async (_req, res) => {
+  const branches = await db
+    .select({
+      id: branchesTable.id,
+      name: branchesTable.name,
+      city: branchesTable.city,
+      username: branchesTable.username,
+      password: branchesTable.password,
+    })
+    .from(branchesTable)
+    .orderBy(asc(branchesTable.id));
+
+  const marketing = await db
+    .select({
+      id: marketingTable.id,
+      name: marketingTable.name,
+      username: marketingTable.username,
+      password: marketingTable.password,
+      discCode: marketingTable.discCode,
+    })
+    .from(marketingTable)
+    .orderBy(asc(marketingTable.id));
+
+  res.json({ branches, marketing });
 });
 
 export default router;

@@ -75,7 +75,7 @@ function insertAtCursor(textarea: HTMLTextAreaElement | null, symbol: string): s
 type Question = { q: string; img: string; opts: string[]; ans: number; exp: string };
 type FormState = { title: string; description: string; cat: string; grade: string; subject: string; duration: number; questions: Question[] };
 
-const emptyQuestion = (): Question => ({ q: "", img: "", opts: ["", "", "", ""], ans: 0, exp: "" });
+const emptyQuestion = (): Question => ({ q: "", img: "", opts: ["", "", "", "", ""], ans: 0, exp: "" });
 const empty = (): FormState => ({ title: "", description: "", cat: "", grade: "", subject: "", duration: 30, questions: [emptyQuestion()] });
 
 function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose: () => void }) {
@@ -100,7 +100,7 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
       questions: existing.questions.map((q) => ({
         q: q.q,
         img: q.img ?? "",
-        opts: q.opts.length === 4 ? q.opts : [...q.opts, "", "", "", ""].slice(0, 4),
+        opts: [...q.opts, "", "", "", "", ""].slice(0, 5),
         ans: q.ans,
         exp: q.exp ?? "",
       })),
@@ -258,7 +258,7 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">Klik huruf A/B/C/D untuk menandai jawaban benar.</p>
+              <p className="text-xs text-muted-foreground">Klik huruf A/B/C/D/E untuk menandai jawaban benar.</p>
 
               {/* Explanation */}
               <div>

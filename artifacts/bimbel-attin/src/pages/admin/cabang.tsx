@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { AdminLayout } from "@/components/admin-layout";
+import { AdminLayout, useRequireAuth } from "@/components/admin-layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   useListBranches,
@@ -15,22 +16,22 @@ import {
   getListBranchesQueryKey,
   type Branch,
 } from "@workspace/api-client-react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Pencil, Plus, Trash2, Users } from "lucide-react";
 
 type FormState = {
-  name: string;
-  city: string;
-  address: string;
-  phone: string;
-  province: string;
-  hours: string;
-  username: string;
-  password: string;
+  name: string; city: string; address: string; phone: string;
+  province: string; hours: string; username: string; password: string;
 };
-
 const empty: FormState = { name: "", city: "", address: "", phone: "", province: "", hours: "", username: "", password: "" };
 
+type Credentials = {
+  branches: { id: number; name: string; city: string | null; username: string | null; password: string | null }[];
+  marketing: { id: number; name: string; username: string; password: string; discCode: string | null }[];
+};
+
 export default function AdminCabang() {
+  const auth = useRequireAuth();
+  const isSuperAdmin = auth?.role === "super";
   const qc = useQueryClient();
   const { data: branches = [] } = useListBranches();
   const createMutation = useCreateBranch();
@@ -40,6 +41,9 @@ export default function AdminCabang() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Branch | null>(null);
   const [form, setForm] = useState<FormState>(empty);
+  const [showPassModal, setShowPassModal] = useState(false);
+  const [credentials, setCredentials] = useState<Credentials | null>(null);
+  const [showPassIds, setShowPassIds] = useState<Set<string>>(new Set());
 
   const invalidate = () => qc.invalidateQueries({ queryKey: getListBranchesQueryKey() });
 
@@ -77,11 +81,34 @@ export default function AdminCabang() {
     if (confirm("Hapus cabang?")) deleteMutation.mutate({ id }, { onSuccess: invalidate });
   };
 
+  const loadCredentials = async () => {
+    try {
+      const res = await fetch("/api/admin/credentials");
+      const data = await res.json() as Credentials;
+      setCredentials(data);
+      setShowPassModal(true);
+    } catch { /* ignore */ }
+  };
+
+  const toggleShow = (key: string) => {
+    setShowPassIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  };
+
   return (
     <AdminLayout title="Cabang">
-      <div className="flex justify-end mb-4">
+      <div className="flex gap-2 justify-end mb-4">
+        {isSuperAdmin && (
+          <Button variant="outline" onClick={loadCredentials}>
+            <KeyRound className="w-4 h-4 mr-1" /> Lihat Kredensial
+          </Button>
+        )}
         <Button onClick={startCreate}><Plus className="w-4 h-4 mr-1" /> Tambah Cabang</Button>
       </div>
+
       <div className="grid md:grid-cols-2 gap-3">
         {branches.map((b) => (
           <Card key={b.id}>
@@ -96,13 +123,16 @@ export default function AdminCabang() {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" onClick={() => startEdit(b)}><Pencil className="w-4 h-4 mr-1" />Edit</Button>
-                <Button size="sm" variant="ghost" onClick={() => remove(b.id)}><Trash2 className="w-4 h-4 mr-1" />Hapus</Button>
+                {isSuperAdmin && (
+                  <Button size="sm" variant="ghost" onClick={() => remove(b.id)}><Trash2 className="w-4 h-4 mr-1" />Hapus</Button>
+                )}
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
+      {/* Edit/Create Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>{editing ? "Edit Cabang" : "Tambah Cabang"}</DialogTitle></DialogHeader>
@@ -119,10 +149,88 @@ export default function AdminCabang() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div><Label>Username Admin</Label><Input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} /></div>
-              <div><Label>Password{editing ? " (kosong = tidak ubah)" : ""}</Label><Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
+              <div>
+                <Label>Password{editing ? " (kosong = tidak ubah)" : ""}</Label>
+                <Input type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={editing ? "••••••••" : "Buat password"} />
+              </div>
             </div>
-            <Button type="submit" className="w-full">{editing ? "Simpan" : "Tambah"}</Button>
+            <Button type="submit" className="w-full" disabled={createMutation.isPending || updateMutation.isPending}>
+              {editing ? "Simpan Perubahan" : "Tambah Cabang"}
+            </Button>
+            {(createMutation.isError || updateMutation.isError) && (
+              <p className="text-sm text-destructive text-center">Gagal menyimpan. Periksa data dan coba lagi.</p>
+            )}
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Credentials Modal (super admin only) */}
+      <Dialog open={showPassModal} onOpenChange={setShowPassModal}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="w-5 h-5 text-primary" /> Kredensial Login
+            </DialogTitle>
+          </DialogHeader>
+          {credentials && (
+            <div className="space-y-5">
+              {/* Branches */}
+              <div>
+                <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
+                  <Users className="w-4 h-4" /> Admin Cabang ({credentials.branches.length})
+                </h3>
+                <div className="space-y-2">
+                  {credentials.branches.map((b) => (
+                    <div key={b.id} className="flex items-center justify-between gap-3 bg-muted/50 rounded-lg px-3 py-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold truncate">{b.name}</p>
+                        <p className="text-[10px] text-muted-foreground">{b.city}</p>
+                      </div>
+                      <div className="flex items-center gap-3 text-sm shrink-0">
+                        <code className="bg-background px-2 py-0.5 rounded text-xs">{b.username ?? "—"}</code>
+                        <div className="flex items-center gap-1">
+                          <code className="bg-background px-2 py-0.5 rounded text-xs min-w-[72px] text-center">
+                            {showPassIds.has(`b-${b.id}`) ? (b.password ?? "—") : "••••••••"}
+                          </code>
+                          <button onClick={() => toggleShow(`b-${b.id}`)} className="text-muted-foreground hover:text-foreground transition-colors">
+                            {showPassIds.has(`b-${b.id}`) ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Marketing */}
+              <div>
+                <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
+                  <Users className="w-4 h-4" /> Tim Marketing ({credentials.marketing.length})
+                </h3>
+                <div className="space-y-2">
+                  {credentials.marketing.map((m) => (
+                    <div key={m.id} className="flex items-center justify-between gap-3 bg-muted/50 rounded-lg px-3 py-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold truncate">{m.name}</p>
+                        {m.discCode && <Badge variant="secondary" className="text-[10px] h-4 px-1 mt-0.5">{m.discCode}</Badge>}
+                      </div>
+                      <div className="flex items-center gap-3 text-sm shrink-0">
+                        <code className="bg-background px-2 py-0.5 rounded text-xs">{m.username}</code>
+                        <div className="flex items-center gap-1">
+                          <code className="bg-background px-2 py-0.5 rounded text-xs min-w-[72px] text-center">
+                            {showPassIds.has(`m-${m.id}`) ? m.password : "••••••••"}
+                          </code>
+                          <button onClick={() => toggleShow(`m-${m.id}`)} className="text-muted-foreground hover:text-foreground transition-colors">
+                            {showPassIds.has(`m-${m.id}`) ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </AdminLayout>
