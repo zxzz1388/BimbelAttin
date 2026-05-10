@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { GraduationCap, Menu, Moon, Sun, Tag, X } from "lucide-react";
+import { GraduationCap, Menu, Moon, Sun, X, ClipboardList, UserPlus, BookOpen, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useListDiscounts } from "@workspace/api-client-react";
 
@@ -35,55 +36,188 @@ function ThemeToggle() {
   );
 }
 
+const STUDENT_FEATURES = [
+  { icon: UserPlus, label: "Daftar Sekarang", sub: "Pendaftaran online mudah", href: "/daftar", color: "text-[#c8102e]" },
+  { icon: ClipboardList, label: "Try Out Online", sub: "Latihan soal gratis", href: "/tryout", color: "text-[#d4a017]" },
+  { icon: BookOpen, label: "Lihat Program", sub: "Intensif, reguler & privat", href: "/program", color: "text-blue-400" },
+  { icon: Phone, label: "Hubungi Cabang", sub: "11 cabang Sumbar & Bengkulu", href: "/cabang", color: "text-green-400" },
+];
+
 function FloatingDiskon() {
   const { data: discounts = [] } = useListDiscounts();
   const active = discounts.filter((d) => d.active);
   const [open, setOpen] = useState(false);
+  const controls = useAnimation();
+
+  // Auto-open once after 3 seconds, then close after 5 more
+  useEffect(() => {
+    const t1 = setTimeout(() => setOpen(true), 3000);
+    const t2 = setTimeout(() => setOpen(false), 8000);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+
+  // Floating bob animation
+  useEffect(() => {
+    controls.start({
+      y: [0, -10, 0],
+      transition: { duration: 2.2, repeat: Infinity, ease: "easeInOut" },
+    });
+  }, [controls]);
 
   if (active.length === 0) return null;
 
   return (
-    <div className="fixed bottom-6 right-5 z-50 flex flex-col items-end gap-2">
-      {open && (
-        <div className="bg-card border border-border rounded-2xl shadow-2xl p-4 w-64 space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="font-bold text-sm flex items-center gap-2">
-              <Tag className="w-4 h-4 text-secondary" /> Promo Aktif
-            </p>
-            <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          {active.map((d) => (
-            <div key={d.id} className="bg-muted/60 rounded-lg p-3 flex items-center justify-between gap-2">
-              <div>
-                <code className="text-xs font-bold tracking-widest text-primary">{d.code}</code>
-                {d.description && <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{d.description}</p>}
-              </div>
-              <span className="text-sm font-extrabold text-secondary shrink-0">
-                Rp {d.pct.toLocaleString("id-ID")}
-              </span>
-            </div>
-          ))}
-          <Link
-            href="/daftar"
-            onClick={() => setOpen(false)}
-            className="block w-full bg-primary text-primary-foreground text-center text-xs font-semibold py-2 rounded-lg mt-1 hover:bg-primary/90 transition-colors"
+    <div className="fixed bottom-6 right-4 z-50 flex flex-col items-end gap-3">
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85, y: 20, transformOrigin: "bottom right" }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 16 }}
+            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            className="w-72 rounded-2xl shadow-2xl overflow-hidden border border-white/10"
+            style={{ background: "linear-gradient(145deg, hsl(var(--card)) 0%, hsl(var(--card)/0.95) 100%)" }}
           >
-            Daftar & Pakai Voucer
-          </Link>
-        </div>
-      )}
-      <button
+            {/* Header */}
+            <div className="relative px-5 pt-5 pb-4" style={{ background: "linear-gradient(135deg, #c8102e 0%, #a00d24 100%)" }}>
+              {/* Decorative circles */}
+              <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10" />
+              <div className="absolute -bottom-4 -left-4 w-14 h-14 rounded-full bg-white/10" />
+
+              <div className="flex items-start justify-between relative z-10">
+                <div>
+                  <p className="text-[10px] font-semibold text-white/70 tracking-[0.2em] uppercase mb-0.5">Khusus Siswa</p>
+                  <h3 className="text-2xl font-extrabold text-white leading-none tracking-tight">
+                    PROMO
+                  </h3>
+                  <p className="text-lg font-extrabold text-[#ffd700] leading-none">
+                    DISKON
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-white/70">hingga</p>
+                  <p className="text-2xl font-extrabold text-[#ffd700]">
+                    Rp {Math.max(...active.map((d) => d.pct)).toLocaleString("id-ID")}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setOpen(false)}
+                className="absolute top-3 right-3 w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center z-10 transition-colors"
+              >
+                <X className="w-3.5 h-3.5 text-white" />
+              </button>
+            </div>
+
+            {/* Discount codes */}
+            <div className="px-4 py-3 space-y-2 border-b border-border/50">
+              {active.map((d, i) => (
+                <motion.div
+                  key={d.id}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.08 + i * 0.06 }}
+                  className="flex items-center justify-between bg-muted/60 rounded-lg px-3 py-2"
+                >
+                  <div>
+                    <code className="text-xs font-bold tracking-widest text-[#c8102e]">{d.code}</code>
+                    {d.description && (
+                      <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">{d.description}</p>
+                    )}
+                  </div>
+                  <span className="text-sm font-extrabold text-[#d4a017] shrink-0 ml-2">
+                    Rp {d.pct.toLocaleString("id-ID")}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Student features */}
+            <div className="px-4 py-3 space-y-1.5">
+              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Fitur Siswa</p>
+              {STUDENT_FEATURES.map((f, i) => (
+                <motion.div
+                  key={f.href}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.18 + i * 0.05 }}
+                >
+                  <Link
+                    href={f.href}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/60 transition-colors group"
+                  >
+                    <div className={`w-8 h-8 rounded-md bg-muted flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform ${f.color}`}>
+                      <f.icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold leading-none">{f.label}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{f.sub}</p>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* CTA */}
+            <div className="px-4 pb-4">
+              <Link
+                href="/daftar"
+                onClick={() => setOpen(false)}
+                className="block w-full text-center text-xs font-bold py-2.5 rounded-xl text-white transition-all active:scale-95"
+                style={{ background: "linear-gradient(135deg, #c8102e 0%, #a00d24 100%)" }}
+              >
+                Daftar & Gunakan Kode Diskon
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Floating trigger button */}
+      <motion.button
+        animate={controls}
         onClick={() => setOpen(!open)}
-        className="relative bg-secondary text-secondary-foreground w-14 h-14 rounded-full shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-        aria-label="Promo diskon"
+        aria-label="Promo diskon siswa"
+        className="relative w-16 h-16 rounded-full shadow-2xl flex flex-col items-center justify-center focus:outline-none"
+        style={{ background: "linear-gradient(135deg, #c8102e 0%, #a00d24 100%)" }}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.93 }}
       >
-        <Tag className="w-6 h-6" />
-        <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
-          {active.length}
+        {/* Pulsing ring */}
+        <motion.span
+          className="absolute inset-0 rounded-full"
+          style={{ border: "2px solid #c8102e" }}
+          animate={{ scale: [1, 1.5, 1.5], opacity: [0.8, 0, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
+        />
+        <motion.span
+          className="absolute inset-0 rounded-full"
+          style={{ border: "2px solid #c8102e" }}
+          animate={{ scale: [1, 1.5, 1.5], opacity: [0.5, 0, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
+        />
+
+        {/* Label */}
+        <span className="text-[9px] font-extrabold text-white tracking-wider leading-none">
+          DISKON
         </span>
-      </button>
+        <span className="text-[7px] font-bold text-[#ffd700] tracking-wide leading-none mt-0.5">
+          PROMO
+        </span>
+
+        {/* Badge count */}
+        {active.length > 0 && (
+          <motion.span
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            className="absolute -top-1 -right-1 bg-[#d4a017] text-white text-[9px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow-md"
+          >
+            {active.length}
+          </motion.span>
+        )}
+      </motion.button>
     </div>
   );
 }
