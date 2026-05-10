@@ -18,6 +18,8 @@ router.get("/tryouts", async (_req, res) => {
     title: r.title,
     description: r.description,
     cat: r.cat,
+    grade: r.grade,
+    subject: r.subject,
     duration: r.duration,
     questionCount: Array.isArray(r.questions) ? r.questions.length : 0,
     createdAt: r.createdAt,
@@ -34,6 +36,8 @@ router.post("/tryouts", async (req, res) => {
       title: body.title,
       description: body.description ?? null,
       cat: body.cat ?? null,
+      grade: body.grade ?? null,
+      subject: body.subject ?? null,
       duration: body.duration ?? null,
       questions: body.questions as TryoutQuestion[],
     })
@@ -53,13 +57,16 @@ router.get("/tryouts/:id", async (req, res) => {
   res.json(data);
 });
 
-router.put("/tryouts/:id", async (req, res) => {
+// PATCH — matches OpenAPI spec operationId: updateTryout
+router.patch("/tryouts/:id", async (req, res) => {
   const id = Number(req.params.id);
   const body = UpdateTryoutBody.parse(req.body);
   const updates: Record<string, unknown> = {};
   if (body.title !== undefined) updates.title = body.title;
   if (body.description !== undefined) updates.description = body.description;
   if (body.cat !== undefined) updates.cat = body.cat;
+  if (body.grade !== undefined) updates.grade = body.grade;
+  if (body.subject !== undefined) updates.subject = body.subject;
   if (body.duration !== undefined) updates.duration = body.duration;
   if (body.questions !== undefined) updates.questions = body.questions;
   const [row] = await db

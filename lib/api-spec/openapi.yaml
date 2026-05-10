@@ -1140,6 +1140,9 @@ components:
       properties:
         q:
           type: string
+        img:
+          type: string
+          nullable: true
         opts:
           type: array
           items:
@@ -1162,6 +1165,12 @@ components:
           type: string
           nullable: true
         cat:
+          type: string
+          nullable: true
+        grade:
+          type: string
+          nullable: true
+        subject:
           type: string
           nullable: true
         duration:
@@ -1187,6 +1196,12 @@ components:
         cat:
           type: string
           nullable: true
+        grade:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
         duration:
           type: integer
           nullable: true
@@ -1208,6 +1223,12 @@ components:
           type: string
           nullable: true
         cat:
+          type: string
+          nullable: true
+        grade:
+          type: string
+          nullable: true
+        subject:
           type: string
           nullable: true
         duration:

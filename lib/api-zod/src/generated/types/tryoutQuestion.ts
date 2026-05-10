@@ -8,6 +8,7 @@
 
 export interface TryoutQuestion {
   q: string;
+  img?: string | null;
   opts: string[];
   ans: number;
   exp?: string | null;

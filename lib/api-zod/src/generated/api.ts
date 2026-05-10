@@ -508,6 +508,8 @@ export const ListTryoutsResponseItem = zod.object({
   title: zod.string(),
   description: zod.string().nullish(),
   cat: zod.string().nullish(),
+  grade: zod.string().nullish(),
+  subject: zod.string().nullish(),
   duration: zod.number().nullish(),
   questionCount: zod.number(),
   createdAt: zod.coerce.date(),
@@ -518,10 +520,13 @@ export const CreateTryoutBody = zod.object({
   title: zod.string(),
   description: zod.string().nullish(),
   cat: zod.string().nullish(),
+  grade: zod.string().nullish(),
+  subject: zod.string().nullish(),
   duration: zod.number().nullish(),
   questions: zod.array(
     zod.object({
       q: zod.string(),
+      img: zod.string().nullish(),
       opts: zod.array(zod.string()),
       ans: zod.number(),
       exp: zod.string().nullish(),
@@ -538,10 +543,13 @@ export const GetTryoutResponse = zod.object({
   title: zod.string(),
   description: zod.string().nullish(),
   cat: zod.string().nullish(),
+  grade: zod.string().nullish(),
+  subject: zod.string().nullish(),
   duration: zod.number().nullish(),
   questions: zod.array(
     zod.object({
       q: zod.string(),
+      img: zod.string().nullish(),
       opts: zod.array(zod.string()),
       ans: zod.number(),
       exp: zod.string().nullish(),
@@ -558,10 +566,13 @@ export const UpdateTryoutBody = zod.object({
   title: zod.string(),
   description: zod.string().nullish(),
   cat: zod.string().nullish(),
+  grade: zod.string().nullish(),
+  subject: zod.string().nullish(),
   duration: zod.number().nullish(),
   questions: zod.array(
     zod.object({
       q: zod.string(),
+      img: zod.string().nullish(),
       opts: zod.array(zod.string()),
       ans: zod.number(),
       exp: zod.string().nullish(),
@@ -574,10 +585,13 @@ export const UpdateTryoutResponse = zod.object({
   title: zod.string(),
   description: zod.string().nullish(),
   cat: zod.string().nullish(),
+  grade: zod.string().nullish(),
+  subject: zod.string().nullish(),
   duration: zod.number().nullish(),
   questions: zod.array(
     zod.object({
       q: zod.string(),
+      img: zod.string().nullish(),
       opts: zod.array(zod.string()),
       ans: zod.number(),
       exp: zod.string().nullish(),

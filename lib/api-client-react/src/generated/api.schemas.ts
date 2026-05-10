@@ -199,6 +199,7 @@ export interface DiscountValidation {
 
 export interface TryoutQuestion {
   q: string;
+  img?: string | null;
   opts: string[];
   ans: number;
   exp?: string | null;
@@ -209,6 +210,8 @@ export interface TryoutSummary {
   title: string;
   description?: string | null;
   cat?: string | null;
+  grade?: string | null;
+  subject?: string | null;
   duration?: number | null;
   questionCount: number;
   createdAt: string;
@@ -219,6 +222,8 @@ export interface Tryout {
   title: string;
   description?: string | null;
   cat?: string | null;
+  grade?: string | null;
+  subject?: string | null;
   duration?: number | null;
   questions: TryoutQuestion[];
   createdAt: string;
@@ -228,6 +233,8 @@ export interface TryoutInput {
   title: string;
   description?: string | null;
   cat?: string | null;
+  grade?: string | null;
+  subject?: string | null;
   duration?: number | null;
   questions: TryoutQuestion[];
 }

@@ -79,7 +79,8 @@ router.post("/registrations", async (req, res) => {
   res.status(201).json(row);
 });
 
-router.put("/registrations/:id", async (req, res) => {
+// PATCH — matches OpenAPI spec operationId: updateRegistration
+router.patch("/registrations/:id", async (req, res) => {
   const id = Number(req.params.id);
   const body = UpdateRegistrationBody.parse(req.body);
   const [row] = await db

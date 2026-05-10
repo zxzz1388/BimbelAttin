@@ -77,7 +77,7 @@ export default function DaftarPage() {
       {
         onSuccess: () => {
           const text = `Halo ${selectedBranch.name},%0A%0ASaya ingin mendaftar di Bimbel Attin:%0A%0ANama: ${name}%0AHP: ${phone}%0ASekolah: ${school}%0AKelas: ${grade}%0AProgram: ${program}${
-            validation?.valid ? `%0AKode Diskon: ${trimmedCode} (${validation.pct}%25)` : ""
+            validation?.valid ? `%0AKode Diskon: ${trimmedCode} (Rp ${(validation.pct ?? 0).toLocaleString("id-ID")})` : ""
           }%0APesan: ${encodeURIComponent(message || "-")}`;
           const url = selectedBranch.phone
             ? `https://wa.me/${selectedBranch.phone}?text=${text}`
@@ -201,7 +201,7 @@ export default function DaftarPage() {
                   <p className={`text-xs flex items-center gap-1.5 ${validation.valid ? "text-primary" : "text-destructive"}`}>
                     <Tag className="w-3.5 h-3.5" />
                     {validation.valid
-                      ? `Kode valid! Diskon ${validation.pct}% akan diterapkan.`
+                      ? `Kode valid! Diskon Rp ${(validation.pct ?? 0).toLocaleString("id-ID")} akan diterapkan.`
                       : "Kode tidak valid atau sudah tidak aktif."}
                   </p>
                 )}

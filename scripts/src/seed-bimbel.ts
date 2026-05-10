@@ -27,9 +27,9 @@ async function main() {
   ]);
 
   await db.insert(discountsTable).values([
-    { code: "MARKETING10", pct: 10, description: "Diskon 10% dari tim marketing", active: true },
-    { code: "REFERRAL15", pct: 15, description: "Diskon 15% dari rekomendasi siswa", active: true },
-    { code: "EARLYBIRD20", pct: 20, description: "Diskon 20% pendaftaran lebih awal", active: true },
+    { code: "MARKETING10", pct: 100000, description: "Diskon Rp 100.000 dari tim marketing", active: true },
+    { code: "REFERRAL15", pct: 150000, description: "Diskon Rp 150.000 referral siswa berprestasi", active: true },
+    { code: "EARLYBIRD20", pct: 200000, description: "Diskon Rp 200.000 pendaftar awal", active: true },
   ]);
 
   await db.insert(videosTable).values([
@@ -62,6 +62,8 @@ async function main() {
       title: "Try Out TPS - Penalaran Umum",
       description: "Latihan soal Tes Potensi Skolastik subtes Penalaran Umum.",
       cat: "TPS",
+      grade: "UTBK/SNBT",
+      subject: "TPS",
       duration: 30,
       questions: [
         { q: "Jika semua siswa Bimbel Attin rajin belajar, dan Andi adalah siswa Bimbel Attin, maka...", opts: ["Andi tidak rajin belajar", "Andi rajin belajar", "Andi mungkin rajin belajar", "Tidak dapat disimpulkan"], ans: 1, exp: "Berdasarkan silogisme: semua A adalah B, x adalah A, maka x adalah B." },
@@ -75,6 +77,8 @@ async function main() {
       title: "Try Out Matematika UTBK",
       description: "Latihan Matematika tingkat UTBK SNBT.",
       cat: "Matematika",
+      grade: "UTBK/SNBT",
+      subject: "Matematika",
       duration: 45,
       questions: [
         { q: "Nilai dari lim x→2 (x²-4)/(x-2) = ...", opts: ["0", "2", "4", "Tak terdefinisi"], ans: 2, exp: "(x-2)(x+2)/(x-2) = x+2 → 4." },
@@ -88,6 +92,8 @@ async function main() {
       title: "Try Out Literasi Bahasa Indonesia",
       description: "Latihan subtes Literasi Bahasa Indonesia.",
       cat: "Literasi",
+      grade: "UTBK/SNBT",
+      subject: "Literasi",
       duration: 30,
       questions: [
         { q: "Kalimat baku yang tepat adalah...", opts: ["Saya pergi ke sekolah dengan menggunakan sepeda", "Saya pergi ke sekolah memakai sepeda", "Saya ke sekolah pakai sepeda", "Saya naik sepeda ke sekolah"], ans: 3, exp: "Kalimat baku ringkas dan efektif." },

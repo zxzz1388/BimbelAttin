@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAdminLogin } from "@workspace/api-client-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Info } from "lucide-react";
 import { setAuth } from "@/lib/auth";
 
 export default function AdminLogin() {
@@ -21,7 +21,12 @@ export default function AdminLogin() {
       {
         onSuccess: (data) => {
           setAuth(data);
-          setLocation("/admin");
+          // Marketing users go directly to registrations
+          if (data.role === "marketing") {
+            setLocation("/admin/pendaftaran");
+          } else {
+            setLocation("/admin");
+          }
         },
       }
     );
@@ -37,7 +42,9 @@ export default function AdminLogin() {
             </div>
           </div>
           <CardTitle className="text-2xl">Login Admin</CardTitle>
-          <CardDescription>Masuk untuk mengelola portal Bimbel Attin</CardDescription>
+          <CardDescription>
+            Masuk untuk mengelola portal Bimbel Attin
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
@@ -45,6 +52,7 @@ export default function AdminLogin() {
               <Label htmlFor="username">Username</Label>
               <Input
                 id="username"
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
@@ -55,6 +63,7 @@ export default function AdminLogin() {
               <Input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -65,14 +74,20 @@ export default function AdminLogin() {
               className="w-full"
               disabled={loginMutation.isPending}
             >
-              {loginMutation.isPending ? "Loading..." : "Masuk"}
+              {loginMutation.isPending ? "Memuat..." : "Masuk"}
             </Button>
             {loginMutation.isError && (
               <p className="text-sm text-destructive text-center">
-                Username atau password salah
+                Username atau password salah. Periksa kembali kredensial Anda.
               </p>
             )}
           </form>
+          <div className="mt-5 p-3 bg-muted/50 rounded-lg flex gap-2 text-xs text-muted-foreground">
+            <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+            <span>
+              Super admin: <strong>admin</strong> &middot; Admin cabang: username sesuai nama cabang &middot; Tim marketing: username dari koordinator
+            </span>
+          </div>
         </CardContent>
       </Card>
     </div>

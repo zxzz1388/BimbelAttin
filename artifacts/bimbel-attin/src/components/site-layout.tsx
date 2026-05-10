@@ -1,7 +1,8 @@
 import { Link, useLocation } from "wouter";
-import { GraduationCap, Menu, Moon, Sun, X } from "lucide-react";
+import { GraduationCap, Menu, Moon, Sun, Tag, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useListDiscounts } from "@workspace/api-client-react";
 
 const NAV = [
   { href: "/", label: "Beranda" },
@@ -31,6 +32,59 @@ function ThemeToggle() {
     <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle tema">
       {dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
     </Button>
+  );
+}
+
+function FloatingDiskon() {
+  const { data: discounts = [] } = useListDiscounts();
+  const active = discounts.filter((d) => d.active);
+  const [open, setOpen] = useState(false);
+
+  if (active.length === 0) return null;
+
+  return (
+    <div className="fixed bottom-6 right-5 z-50 flex flex-col items-end gap-2">
+      {open && (
+        <div className="bg-card border border-border rounded-2xl shadow-2xl p-4 w-64 space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="flex items-center justify-between mb-3">
+            <p className="font-bold text-sm flex items-center gap-2">
+              <Tag className="w-4 h-4 text-secondary" /> Promo Aktif
+            </p>
+            <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {active.map((d) => (
+            <div key={d.id} className="bg-muted/60 rounded-lg p-3 flex items-center justify-between gap-2">
+              <div>
+                <code className="text-xs font-bold tracking-widest text-primary">{d.code}</code>
+                {d.description && <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{d.description}</p>}
+              </div>
+              <span className="text-sm font-extrabold text-secondary shrink-0">
+                Rp {d.pct.toLocaleString("id-ID")}
+              </span>
+            </div>
+          ))}
+          <Link
+            href="/daftar"
+            onClick={() => setOpen(false)}
+            className="block w-full bg-primary text-primary-foreground text-center text-xs font-semibold py-2 rounded-lg mt-1 hover:bg-primary/90 transition-colors"
+          >
+            Daftar & Pakai Voucer
+          </Link>
+        </div>
+      )}
+      <button
+        onClick={() => setOpen(!open)}
+        className="relative bg-secondary text-secondary-foreground w-14 h-14 rounded-full shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+        aria-label="Promo diskon"
+      >
+        <Tag className="w-6 h-6" />
+        <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+          {active.length}
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -159,6 +213,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <FloatingDiskon />
     </div>
   );
 }

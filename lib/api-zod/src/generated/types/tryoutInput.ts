@@ -11,6 +11,8 @@ export interface TryoutInput {
   title: string;
   description?: string | null;
   cat?: string | null;
+  grade?: string | null;
+  subject?: string | null;
   duration?: number | null;
   questions: TryoutQuestion[];
 }

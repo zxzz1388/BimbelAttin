@@ -38,8 +38,11 @@ discount codes + WhatsApp redirect), Tryout list & runner.
 - Super admin: `admin / admin123` — full access to all modules.
 - Branch admin: `<slug> / <slug>` (e.g. `padang1/padang1`) — only sees their
   branch registrations.
+- Marketing: `marketing1/marketing1` → discCode MARKETING10, `marketing2→REFERRAL15`,
+  `marketing3→EARLYBIRD20` — only sees registrations via their discount code,
+  login redirects directly to `/admin/pendaftaran`.
 - Modules: Pendaftaran (approve/reject), Cabang, Video, Galeri, Lulusan,
-  Diskon, Try Out (with question editor).
+  Diskon, Try Out (with question editor + grade/subject/image/math symbols).
 
 **Stack**: React + Vite + Wouter + TanStack Query + shadcn/ui + framer-motion.
 Brand colors red `#c8102e` + gold `#d4a017` (HSL tokens in `index.css`).
@@ -49,15 +52,17 @@ Auth state in `localStorage["bimbel-attin-auth"]`.
 **Backend** (artifacts/api-server): all endpoints under `/api/*`, contract in
 `lib/api-spec/openapi.yaml`. Generated React Query hooks in
 `@workspace/api-client-react`, Zod schemas in `@workspace/api-zod`.
+Both update routes use `PATCH` (registrations + tryouts).
 
 **Seed**: `pnpm --filter @workspace/scripts run seed-bimbel`
-(seeds 11 branches, 3 discount codes, 6 videos, 7 photos, 3 graduate batches,
-3 try out packages with 5 questions each).
+(seeds 11 branches, 3 discount codes with Rupiah nominal, 6 videos, 7 photos,
+3 graduate batches, 3 try out packages with grade/subject + 5 questions each,
+3 marketing accounts).
 
 **File Uploads**: Object Storage (App Storage) is provisioned. Admin can
-upload videos & photos directly from device gallery via the `FileUpload`
-component (`artifacts/bimbel-attin/src/components/file-upload.tsx`) which
-uses a presigned-URL flow against `/api/storage/uploads/request-url`.
+upload videos, photos, & lulusan photos, and per-question tryout images
+via the `FileUpload` component (`artifacts/bimbel-attin/src/components/file-upload.tsx`)
+which uses a presigned-URL flow against `/api/storage/uploads/request-url`.
 
 **Apps CRUD**: Super admin can manage external apps (name, URL, icon,
 category, description) at `/admin/apps`. Apps are listed alongside the
@@ -65,3 +70,12 @@ Try Out card on the public `/aplikasi` page.
 
 **Typography**: Display font is Poppins ExtraBold (with Montserrat / Sora
 as fallbacks) — applied to all headings via the base layer. Body uses Inter.
+
+**Diskon**: Stored as nominal Rupiah (integer) in `discounts.pct` column.
+Displayed as `Rp X.XXX` format everywhere. Floating badge on public site
+shows active promo codes (bottom-right, tag icon, expandable).
+
+**Tryout**: Supports `grade` (e.g. "Kelas 12", "UTBK/SNBT") and `subject`
+(e.g. "Matematika", "TPS") fields. Admin editor has grade/subject dropdowns,
+per-question image upload, and math symbol palette. Public tryout list
+has grade/subject filter dropdowns.

@@ -129,7 +129,7 @@ export default function AdminPendaftaran() {
                     <div>
                       <span className="text-muted-foreground">Kode: </span>
                       <span className="font-mono font-semibold">{r.discCode}</span>
-                      {r.discPct > 0 && <span className="text-muted-foreground"> ({r.discPct}%)</span>}
+                      {r.discPct > 0 && <span className="text-muted-foreground"> (Rp {r.discPct.toLocaleString("id-ID")})</span>}
                     </div>
                   )}
                   <div><span className="text-muted-foreground">Tanggal: </span>{new Date(r.createdAt).toLocaleString("id-ID")}</div>

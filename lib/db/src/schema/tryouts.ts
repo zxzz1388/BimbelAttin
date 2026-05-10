@@ -9,6 +9,7 @@ import {
 
 export type TryoutQuestion = {
   q: string;
+  img?: string | null;
   opts: string[];
   ans: number;
   exp?: string | null;
@@ -19,6 +20,8 @@ export const tryoutsTable = pgTable("tryouts", {
   title: text("title").notNull(),
   description: text("description"),
   cat: text("cat"),
+  grade: text("grade"),
+  subject: text("subject"),
   duration: integer("duration"),
   questions: jsonb("questions").notNull().$type<TryoutQuestion[]>(),
   createdAt: timestamp("created_at", { withTimezone: true })

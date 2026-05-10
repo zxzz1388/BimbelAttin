@@ -11,6 +11,8 @@ export interface TryoutSummary {
   title: string;
   description?: string | null;
   cat?: string | null;
+  grade?: string | null;
+  subject?: string | null;
   duration?: number | null;
   questionCount: number;
   createdAt: Date;
