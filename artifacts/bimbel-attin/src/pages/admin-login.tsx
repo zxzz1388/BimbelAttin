@@ -63,7 +63,6 @@ export default function AdminLogin() {
           style={{ background: "rgba(255,255,255,0.04)", backdropFilter: "blur(24px)" }}>
           <div className="px-6 pt-6 pb-2">
             <h2 className="text-xl font-bold text-white mb-0.5">Login</h2>
-            <p className="text-sm text-white/50">Masuk ke panel pengelola</p>
           </div>
 
           <form onSubmit={handleLogin} className="px-6 pb-6 pt-4 space-y-4">

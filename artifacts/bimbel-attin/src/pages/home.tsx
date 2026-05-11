@@ -119,10 +119,29 @@ export default function Home() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="text-sm md:text-base text-white/85 mb-7"
+                className="mb-7 leading-relaxed"
+                style={{ fontFamily: "'Sora', sans-serif" }}
               >
-                Bimbingan belajar terpercaya dengan {stats?.totalBranches ?? 11} cabang di Sumatera Barat &amp; Bengkulu.
-                Metode modern, pengajar berpengalaman, dan ribuan alumni yang telah lolos PTN ternama.
+                <span className="text-white/55 text-xs font-semibold uppercase tracking-[0.18em] block mb-2">Tentang Kami</span>
+                <span className="text-white/90 text-sm md:text-base font-light">
+                  Bimbingan belajar terpercaya dengan sistem pembelajaran{" "}
+                </span>
+                <span
+                  className="font-extrabold text-sm md:text-base"
+                  style={{ color: "#d4a017", fontFamily: "'Poppins', sans-serif" }}
+                >
+                  metode modern
+                </span>
+                <span className="text-white/90 text-sm md:text-base font-light">
+                  , pengajar berpengalaman, dan ribuan alumni yang telah lolos{" "}
+                </span>
+                <span
+                  className="font-extrabold text-sm md:text-base"
+                  style={{ color: "#f87171", fontFamily: "'Poppins', sans-serif" }}
+                >
+                  PTN ternama
+                </span>
+                <span className="text-white/90 text-sm md:text-base font-light">.</span>
               </motion.p>
 
               <motion.div
