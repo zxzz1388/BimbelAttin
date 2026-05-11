@@ -1,12 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminLogin } from "@workspace/api-client-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { GraduationCap, Info } from "lucide-react";
 import { setAuth } from "@/lib/auth";
+import { motion } from "framer-motion";
 
 export default function AdminLogin() {
   const [username, setUsername] = useState("");
@@ -21,7 +20,6 @@ export default function AdminLogin() {
       {
         onSuccess: (data) => {
           setAuth(data);
-          // Marketing users go directly to registrations
           if (data.role === "marketing") {
             setLocation("/admin/pendaftaran");
           } else {
@@ -33,33 +31,56 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center space-y-2">
-          <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center">
-              <GraduationCap className="w-6 h-6" />
-            </div>
+    <div
+      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
+      style={{ background: "linear-gradient(145deg,#1a0408 0%,#2d0910 40%,#0d0d0d 100%)" }}
+    >
+      {/* Decorative rings */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full opacity-20"
+          style={{ background: "radial-gradient(circle,#c8102e 0%,transparent 70%)" }} />
+        <div className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full opacity-15"
+          style={{ background: "radial-gradient(circle,#d4a017 0%,transparent 70%)" }} />
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+        className="w-full max-w-sm relative z-10"
+      >
+        {/* Logo + brand */}
+        <div className="flex flex-col items-center mb-8">
+          <div className="w-24 h-24 rounded-2xl overflow-hidden shadow-2xl mb-4 border-2 border-white/10">
+            <img src="/logo-attin.jpg" alt="Logo Bimbel Attin" className="w-full h-full object-cover" />
           </div>
-          <CardTitle className="text-2xl">Login Admin</CardTitle>
-          <CardDescription>
-            Masuk untuk mengelola portal Bimbel Attin
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+          <h1 className="text-2xl font-extrabold text-white tracking-tight">Bimbel Attin</h1>
+          <p className="text-xs text-white/50 uppercase tracking-[0.2em] mt-0.5">Indonesia</p>
+        </div>
+
+        {/* Card */}
+        <div className="rounded-2xl border border-white/10 shadow-2xl overflow-hidden"
+          style={{ background: "rgba(255,255,255,0.04)", backdropFilter: "blur(24px)" }}>
+          <div className="px-6 pt-6 pb-2">
+            <h2 className="text-xl font-bold text-white mb-0.5">Login</h2>
+            <p className="text-sm text-white/50">Masuk ke panel pengelola</p>
+          </div>
+
+          <form onSubmit={handleLogin} className="px-6 pb-6 pt-4 space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="username" className="text-white/70 text-sm">Username</Label>
               <Input
                 id="username"
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
+                placeholder="Masukkan username"
+                className="bg-white/8 border-white/15 text-white placeholder:text-white/30 focus-visible:border-primary focus-visible:ring-primary/30"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-white/70 text-sm">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -67,29 +88,36 @@ export default function AdminLogin() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                placeholder="Masukkan password"
+                className="bg-white/8 border-white/15 text-white placeholder:text-white/30 focus-visible:border-primary focus-visible:ring-primary/30"
               />
             </div>
+
+            {loginMutation.isError && (
+              <motion.p
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-sm text-red-400 text-center bg-red-500/10 rounded-lg py-2"
+              >
+                Username atau password salah.
+              </motion.p>
+            )}
+
             <Button
               type="submit"
-              className="w-full"
+              className="w-full h-11 font-bold text-sm mt-1"
               disabled={loginMutation.isPending}
+              style={{ background: "linear-gradient(135deg,#c8102e 0%,#a00d24 100%)" }}
             >
               {loginMutation.isPending ? "Memuat..." : "Masuk"}
             </Button>
-            {loginMutation.isError && (
-              <p className="text-sm text-destructive text-center">
-                Username atau password salah. Periksa kembali kredensial Anda.
-              </p>
-            )}
           </form>
-          <div className="mt-5 p-3 bg-muted/50 rounded-lg flex gap-2 text-xs text-muted-foreground">
-            <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-            <span>
-              Super admin: <strong>admin</strong> &middot; Admin cabang: username sesuai nama cabang &middot; Tim marketing: username dari koordinator
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+
+        <p className="text-center text-xs text-white/25 mt-6">
+          © {new Date().getFullYear()} Bimbel Attin Indonesia
+        </p>
+      </motion.div>
     </div>
   );
 }

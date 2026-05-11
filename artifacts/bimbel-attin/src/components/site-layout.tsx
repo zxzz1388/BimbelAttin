@@ -77,6 +77,8 @@ const STUDENT_FEATURES = [
   { icon: Phone, label: "Hubungi Cabang", sub: "11 cabang Sumbar & Bengkulu", href: "/cabang", color: "text-green-400" },
 ];
 
+const FLOATING_KEY = "bimbel-attin-floating-enabled";
+
 function FloatingDiskon() {
   const { data: discounts = [] } = useListDiscounts();
   const active = discounts.filter((d) => d.active);
@@ -84,6 +86,18 @@ function FloatingDiskon() {
   const controls = useAnimation();
   const constraintsRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
+  const [floatingEnabled, setFloatingEnabled] = useState(() => {
+    const saved = localStorage.getItem(FLOATING_KEY);
+    return saved === null ? true : saved === "true";
+  });
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      setFloatingEnabled((e as CustomEvent<boolean>).detail);
+    };
+    window.addEventListener("bimbel-floating-change", handler);
+    return () => window.removeEventListener("bimbel-floating-change", handler);
+  }, []);
 
   /* Continuous floating bob */
   useEffect(() => {
@@ -93,7 +107,7 @@ function FloatingDiskon() {
     });
   }, [controls]);
 
-  if (active.length === 0) return null;
+  if (!floatingEnabled || active.length === 0) return null;
 
   const handleClick = () => {
     if (!isDragging.current) setOpen((v) => !v);

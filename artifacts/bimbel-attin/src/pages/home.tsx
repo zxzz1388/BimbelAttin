@@ -401,33 +401,6 @@ export default function Home() {
         </section>
       )}
 
-      {/* ── CTA ── */}
-      <section className="container mx-auto px-4 py-16 md:py-20">
-        <Card className="overflow-hidden border-2">
-          <div className="grid md:grid-cols-2">
-            <div className="p-8 md:p-12 lg:p-14">
-              <Badge variant="secondary" className="mb-4">Mulai Sekarang</Badge>
-              <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Siap memulai perjalanan menuju PTN?</h2>
-              <p className="text-muted-foreground mb-6">
-                Daftar dalam 2 menit. Tim Bimbel Attin akan langsung menghubungi Anda
-                via WhatsApp untuk informasi jadwal dan biaya.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Button asChild size="lg"><Link href="/daftar">Daftar Sekarang</Link></Button>
-                <Button asChild size="lg" variant="outline"><Link href="/cabang">Hubungi Cabang</Link></Button>
-              </div>
-            </div>
-            <div className="relative overflow-hidden bg-gradient-to-br from-primary to-primary/70 p-8 md:p-12 lg:p-14 text-primary-foreground flex flex-col justify-center">
-              <Trophy className="w-10 h-10 mb-4 opacity-80" />
-              <p className="text-xl md:text-2xl font-semibold leading-snug">
-                "Bimbel Attin bukan sekadar tempat les, tapi keluarga kedua yang
-                mengantar saya sampai ke ITB."
-              </p>
-              <p className="mt-4 text-sm opacity-80">— Alumni Angkatan 2024</p>
-            </div>
-          </div>
-        </Card>
-      </section>
 
     </SiteLayout>
   );

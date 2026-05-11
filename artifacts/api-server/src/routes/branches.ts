@@ -58,6 +58,42 @@ router.delete("/branches/:id", async (req, res) => {
   res.status(204).send();
 });
 
+// ── Marketing CRUD ──────────────────────────────────────────────────────────
+
+router.get("/admin/marketing", async (_req, res) => {
+  const rows = await db.select().from(marketingTable).orderBy(asc(marketingTable.id));
+  res.json(rows);
+});
+
+router.post("/admin/marketing", async (req, res) => {
+  const { name, username, password, discCode } = req.body as {
+    name: string; username: string; password: string; discCode: string;
+  };
+  const [row] = await db.insert(marketingTable).values({ name, username, password, discCode }).returning();
+  res.status(201).json(row);
+});
+
+router.patch("/admin/marketing/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const { name, username, password, discCode } = req.body as {
+    name?: string; username?: string; password?: string; discCode?: string;
+  };
+  const updates: Partial<typeof marketingTable.$inferInsert> = {};
+  if (name !== undefined) updates.name = name;
+  if (username !== undefined) updates.username = username;
+  if (password !== undefined) updates.password = password;
+  if (discCode !== undefined) updates.discCode = discCode;
+  const [row] = await db.update(marketingTable).set(updates).where(eq(marketingTable.id, id)).returning();
+  if (!row) { res.status(404).json({ message: "Tidak ditemukan" }); return; }
+  res.json(row);
+});
+
+router.delete("/admin/marketing/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  await db.delete(marketingTable).where(eq(marketingTable.id, id));
+  res.status(204).send();
+});
+
 // Super admin: view all branch + marketing credentials
 router.get("/admin/credentials", async (_req, res) => {
   const branches = await db

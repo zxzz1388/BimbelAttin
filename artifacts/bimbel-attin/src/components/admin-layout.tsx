@@ -10,8 +10,10 @@ import {
   MapPin,
   Menu,
   PlayCircle,
+  Settings,
   Tag,
   Trophy,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,12 +24,14 @@ const ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, roles: ["super", "branch"] },
   { href: "/admin/pendaftaran", label: "Pendaftaran", icon: ClipboardList, roles: ["super", "branch", "marketing"] },
   { href: "/admin/cabang", label: "Cabang", icon: MapPin, roles: ["super"] },
+  { href: "/admin/marketing", label: "Marketing", icon: Users, roles: ["super"] },
   { href: "/admin/video", label: "Video", icon: PlayCircle, roles: ["super"] },
   { href: "/admin/galeri", label: "Galeri", icon: ImageIcon, roles: ["super"] },
   { href: "/admin/lulusan", label: "Lulusan", icon: Trophy, roles: ["super"] },
   { href: "/admin/diskon", label: "Diskon", icon: Tag, roles: ["super"] },
   { href: "/admin/tryout", label: "Try Out", icon: GraduationCap, roles: ["super"] },
   { href: "/admin/apps", label: "Aplikasi", icon: AppWindow, roles: ["super"] },
+  { href: "/admin/pengaturan", label: "Pengaturan", icon: Settings, roles: ["super"] },
 ];
 
 export function useRequireAuth(): LoginResult | null {
@@ -67,7 +71,6 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
 
   const items = ITEMS.filter((i) => i.roles.includes(auth.role));
 
-  // Marketing users landing: redirect to pendaftaran automatically
   const handleLogout = () => {
     clearAuth();
     setLocation("/admin/login");
@@ -76,12 +79,10 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
   const Sidebar = (
     <aside className="w-64 bg-card border-r flex flex-col h-full">
       <div className="p-5 border-b">
-        <Link href="/" className="flex items-center gap-2 font-bold">
-          <span className="w-9 h-9 rounded-md bg-primary text-primary-foreground flex items-center justify-center">
-            <GraduationCap className="w-5 h-5" />
-          </span>
+        <Link href="/" className="flex items-center gap-2.5 font-bold">
+          <img src="/logo-attin.jpg" alt="Logo" className="w-9 h-9 rounded-lg object-cover" />
           <span>
-            <span className="block text-primary leading-tight">Bimbel Attin</span>
+            <span className="block text-primary leading-tight text-sm">Bimbel Attin</span>
             <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Admin Panel</span>
           </span>
         </Link>
@@ -96,7 +97,7 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
           <p className="text-[11px] text-muted-foreground mt-1">Kode: <span className="font-mono font-semibold text-foreground">{auth.discCode}</span></p>
         )}
       </div>
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
         {items.map((it) => {
           const active = it.exact ? location === it.href : location === it.href || location.startsWith(it.href + "/");
           return (
