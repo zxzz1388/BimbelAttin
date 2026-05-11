@@ -100,10 +100,6 @@ export default function Home() {
               transition={{ duration: 0.4 }}
               className="bg-black/55 backdrop-blur-md rounded-2xl p-7 md:p-10 border border-white/10 shadow-2xl"
             >
-              <Badge className="mb-5 px-3 py-1 text-sm gap-2 bg-primary text-white border-transparent">
-                <Sparkles className="w-3.5 h-3.5" /> Persiapan UTBK/SNBT 2026
-              </Badge>
-
               <motion.h1
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
