@@ -355,7 +355,7 @@ export function SiteFooter() {
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link href="/aplikasi" className="hover:text-primary">Try Out Online</Link></li>
             <li><Link href="/daftar" className="hover:text-primary">Pendaftaran</Link></li>
-            <li><Link href="/admin/login" className="hover:text-primary">Login Admin</Link></li>
+            <li><Link href="/admin/login" className="hover:text-primary">Login</Link></li>
           </ul>
         </div>
       </div>
