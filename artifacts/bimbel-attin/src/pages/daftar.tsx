@@ -208,7 +208,7 @@ export default function DaftarPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="message">Pesan Tambahan</Label>
+                <Label htmlFor="message">Input Kelas Lengkap</Label>
                 <Textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} />
               </div>
 

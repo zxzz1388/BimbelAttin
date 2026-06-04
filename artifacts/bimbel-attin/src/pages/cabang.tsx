@@ -24,8 +24,9 @@ export default function CabangPage() {
             {branches.length || 11} cabang siap menyambutmu.
           </h1>
           <p className="text-lg text-muted-foreground">
-            Tersebar di Sumatera Barat dan Bengkulu. Pilih cabang terdekat dan
-            hubungi langsung melalui WhatsApp.
+            Pilih cabang terdekat dan
+            hubungi langsung melalui 
+📞WhatsApp.
           </p>
         </div>
 
