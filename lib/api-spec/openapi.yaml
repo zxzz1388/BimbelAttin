@@ -1152,6 +1152,9 @@ components:
         exp:
           type: string
           nullable: true
+        expImg:
+          type: string
+          nullable: true
       required: [q, opts, ans]
 
     TryoutSummary:

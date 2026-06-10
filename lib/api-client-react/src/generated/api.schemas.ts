@@ -203,6 +203,7 @@ export interface TryoutQuestion {
   opts: string[];
   ans: number;
   exp?: string | null;
+  expImg?: string | null;
 }
 
 export interface TryoutSummary {

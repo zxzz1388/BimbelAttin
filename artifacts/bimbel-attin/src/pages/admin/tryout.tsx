@@ -72,7 +72,7 @@ function insertAtCursor(textarea: HTMLTextAreaElement | null, symbol: string): s
   return newVal;
 }
 
-type Question = { q: string; img: string; opts: string[]; ans: number; exp: string };
+type Question = { q: string; img?: string | null; opts: string[]; ans: number; exp?: string | null; expImg?: string | null };
 type FormState = { title: string; description: string; cat: string; grade: string; subject: string; duration: number; questions: Question[] };
 
 const emptyQuestion = (): Question => ({ q: "", img: "", opts: ["", "", "", "", ""], ans: 0, exp: "" });

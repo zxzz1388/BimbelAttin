@@ -4,11 +4,12 @@ import { desc, eq } from "drizzle-orm";
 
 const router: IRouter = Router();
 
-function genInvoice() {
+function genKwitansi() {
   const d = new Date();
-  const yyyymmdd = d.toISOString().slice(0, 10).replace(/-/g, "");
-  const rnd = Math.floor(1000 + Math.random() * 9000);
-  return `INV-${yyyymmdd}-${rnd}`;
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  const seq = String(Math.floor(10000 + Math.random() * 90000));
+  return `KW/ATTIN/${mm}/${yyyy}/${seq}`;
 }
 
 function deriveStatus(
@@ -51,6 +52,7 @@ router.get("/payments", async (req, res) => {
       regBranch: registrationsTable.branch,
       regBranchId: registrationsTable.branchId,
       regDiscPct: registrationsTable.discPct,
+      regDiscCode: registrationsTable.discCode,
     })
     .from(paymentsTable)
     .leftJoin(registrationsTable, eq(paymentsTable.registrationId, registrationsTable.id))
@@ -75,14 +77,17 @@ router.get("/payments/:id", async (req, res) => {
 });
 
 router.post("/payments", async (req, res) => {
-  const { registrationId, programCost = 0, voucherCode, voucherName, voucherAmount = 0, totalPaid = 0, dueDate, paymentMethod, notes } = req.body;
+  const {
+    registrationId, programCost = 0, voucherCode, voucherName,
+    voucherAmount = 0, totalPaid = 0, dueDate, paymentMethod, notes
+  } = req.body;
   if (!registrationId) {
     res.status(400).json({ error: "registrationId required" });
     return;
   }
 
-  const status = deriveStatus(programCost, voucherAmount, totalPaid, dueDate);
-  const invoiceNo = genInvoice();
+  const status = deriveStatus(Number(programCost), Number(voucherAmount), Number(totalPaid), dueDate);
+  const invoiceNo = genKwitansi();
 
   const [row] = await db.insert(paymentsTable).values({
     registrationId: Number(registrationId),
@@ -108,27 +113,31 @@ router.patch("/payments/:id", async (req, res) => {
     return;
   }
 
-  const { programCost, voucherAmount, totalPaid, dueDate, paymentMethod, notes, addAmount } = req.body;
+  const { programCost, voucherCode, voucherName, voucherAmount, totalPaid, dueDate, paymentMethod, notes, addAmount } = req.body;
 
   const newProgramCost = programCost !== undefined ? Number(programCost) : existing.programCost;
+  const newVoucherCode = voucherCode !== undefined ? (voucherCode || null) : existing.voucherCode;
+  const newVoucherName = voucherName !== undefined ? (voucherName || null) : existing.voucherName;
   const newVoucherAmount = voucherAmount !== undefined ? Number(voucherAmount) : existing.voucherAmount;
   const newTotalPaid = addAmount !== undefined
     ? existing.totalPaid + Number(addAmount)
     : totalPaid !== undefined ? Number(totalPaid) : existing.totalPaid;
-  const newDueDate = dueDate !== undefined ? dueDate : existing.dueDate;
-  const newPaymentMethod = paymentMethod !== undefined ? paymentMethod : existing.paymentMethod;
-  const newNotes = notes !== undefined ? notes : existing.notes;
+  const newDueDate = dueDate !== undefined ? (dueDate || null) : existing.dueDate;
+  const newPaymentMethod = paymentMethod !== undefined ? (paymentMethod || null) : existing.paymentMethod;
+  const newNotes = notes !== undefined ? (notes || null) : existing.notes;
   const newStatus = deriveStatus(newProgramCost, newVoucherAmount, newTotalPaid, newDueDate);
 
   const [row] = await db
     .update(paymentsTable)
     .set({
       programCost: newProgramCost,
+      voucherCode: newVoucherCode,
+      voucherName: newVoucherName,
       voucherAmount: newVoucherAmount,
       totalPaid: newTotalPaid,
       dueDate: newDueDate,
-      paymentMethod: newPaymentMethod || null,
-      notes: newNotes || null,
+      paymentMethod: newPaymentMethod,
+      notes: newNotes,
       status: newStatus,
       updatedAt: new Date(),
     })

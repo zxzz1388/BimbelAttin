@@ -530,6 +530,7 @@ export const CreateTryoutBody = zod.object({
       opts: zod.array(zod.string()),
       ans: zod.number(),
       exp: zod.string().nullish(),
+      expImg: zod.string().nullish(),
     }),
   ),
 });
@@ -553,6 +554,7 @@ export const GetTryoutResponse = zod.object({
       opts: zod.array(zod.string()),
       ans: zod.number(),
       exp: zod.string().nullish(),
+      expImg: zod.string().nullish(),
     }),
   ),
   createdAt: zod.coerce.date(),
@@ -576,6 +578,7 @@ export const UpdateTryoutBody = zod.object({
       opts: zod.array(zod.string()),
       ans: zod.number(),
       exp: zod.string().nullish(),
+      expImg: zod.string().nullish(),
     }),
   ),
 });
@@ -595,6 +598,7 @@ export const UpdateTryoutResponse = zod.object({
       opts: zod.array(zod.string()),
       ans: zod.number(),
       exp: zod.string().nullish(),
+      expImg: zod.string().nullish(),
     }),
   ),
   createdAt: zod.coerce.date(),
