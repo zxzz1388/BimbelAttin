@@ -261,9 +261,20 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
               <p className="text-xs text-muted-foreground">Klik huruf A/B/C/D/E untuk menandai jawaban benar.</p>
 
               {/* Explanation */}
-              <div>
-                <Label className="text-xs">Pembahasan (opsional)</Label>
-                <Textarea value={q.exp} onChange={(e) => setQ(i, { exp: e.target.value })} placeholder="Penjelasan jawaban yang benar..." rows={2} />
+              <div className="space-y-2">
+                <div>
+                  <Label className="text-xs">Pembahasan (opsional)</Label>
+                  <Textarea value={q.exp} onChange={(e) => setQ(i, { exp: e.target.value })} placeholder="Penjelasan jawaban yang benar..." rows={2} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Gambar Pembahasan (opsional)</Label>
+                  <FileUpload
+                    value={q.expImg ?? null}
+                    onChange={(url) => setQ(i, { expImg: url })}
+                    label="Upload gambar pembahasan"
+                    preview="image"
+                  />
+                </div>
               </div>
             </CardContent>
           </Card>

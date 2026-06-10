@@ -7,3 +7,6 @@ export * from "./discounts";
 export * from "./tryouts";
 export * from "./apps";
 export * from "./marketing";
+export * from "./payments";
+export * from "./programs";
+export * from "./site_config";

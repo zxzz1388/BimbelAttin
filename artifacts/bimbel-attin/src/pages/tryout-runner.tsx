@@ -121,7 +121,16 @@ export default function TryoutRunnerPage() {
                       <Badge variant={correct ? "default" : "destructive"} className="mt-0.5">
                         {correct ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
                       </Badge>
-                      <p className="font-medium flex-1">{i + 1}. {q.q}</p>
+                      <div className="flex-1">
+                        <p className="font-medium">{i + 1}. {q.q}</p>
+                        {q.img && (
+                          <img
+                            src={q.img}
+                            alt={`Gambar soal ${i + 1}`}
+                            className="mt-2 max-h-48 rounded-lg border object-contain"
+                          />
+                        )}
+                      </div>
                     </div>
                     <div className="space-y-1.5 ml-9 mb-3">
                       {q.opts.map((o, j) => (
@@ -136,9 +145,18 @@ export default function TryoutRunnerPage() {
                         </div>
                       ))}
                     </div>
-                    {q.exp && (
+                    {(q.exp || q.expImg) && (
                       <div className="ml-9 text-sm bg-muted/50 rounded-md p-3">
-                        <span className="font-semibold">Pembahasan: </span>{q.exp}
+                        {q.exp && (
+                          <p><span className="font-semibold">Pembahasan: </span>{q.exp}</p>
+                        )}
+                        {q.expImg && (
+                          <img
+                            src={q.expImg}
+                            alt="Gambar pembahasan"
+                            className="mt-2 max-h-48 rounded-lg border object-contain"
+                          />
+                        )}
                       </div>
                     )}
                   </CardContent>
@@ -192,7 +210,16 @@ export default function TryoutRunnerPage() {
           >
             <Card>
               <CardContent className="p-6 md:p-8">
-                <p className="text-base md:text-lg font-medium mb-6 leading-relaxed">{q.q}</p>
+                <p className="text-base md:text-lg font-medium mb-4 leading-relaxed">{q.q}</p>
+                {q.img && (
+                  <div className="mb-5">
+                    <img
+                      src={q.img}
+                      alt="Gambar soal"
+                      className="max-h-56 w-auto rounded-xl border object-contain mx-auto block"
+                    />
+                  </div>
+                )}
                 <div className="space-y-2">
                   {q.opts.map((opt, j) => {
                     const selected = answers[current] === j;

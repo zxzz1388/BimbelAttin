@@ -11,6 +11,9 @@ import discountsRouter from "./discounts";
 import tryoutsRouter from "./tryouts";
 import appsRouter from "./apps";
 import storageRouter from "./storage";
+import paymentsRouter from "./payments";
+import programsRouter from "./programs";
+import configRouter from "./config";
 
 const router: IRouter = Router();
 
@@ -26,5 +29,8 @@ router.use(discountsRouter);
 router.use(tryoutsRouter);
 router.use(appsRouter);
 router.use(storageRouter);
+router.use(paymentsRouter);
+router.use(programsRouter);
+router.use(configRouter);
 
 export default router;

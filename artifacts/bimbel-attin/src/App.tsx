@@ -28,6 +28,8 @@ import AdminTryout from "@/pages/admin/tryout";
 import AdminApps from "@/pages/admin/apps";
 import AdminMarketing from "@/pages/admin/marketing";
 import AdminPengaturan from "@/pages/admin/pengaturan";
+import AdminPembayaran from "@/pages/admin/pembayaran";
+import AdminProgram from "@/pages/admin/program";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,7 +63,9 @@ function Router() {
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/pendaftaran" component={AdminPendaftaran} />
+      <Route path="/admin/pembayaran" component={AdminPembayaran} />
       <Route path="/admin/cabang" component={AdminCabang} />
+      <Route path="/admin/program" component={AdminProgram} />
       <Route path="/admin/video" component={AdminVideo} />
       <Route path="/admin/galeri" component={AdminGaleri} />
       <Route path="/admin/lulusan" component={AdminLulusan} />

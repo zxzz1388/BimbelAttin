@@ -14,6 +14,8 @@ import {
   Tag,
   Trophy,
   Users,
+  Wallet,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,8 +25,10 @@ import type { LoginResult } from "@workspace/api-client-react";
 const ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, roles: ["super", "branch"] },
   { href: "/admin/pendaftaran", label: "Pendaftaran", icon: ClipboardList, roles: ["super", "branch", "marketing"] },
+  { href: "/admin/pembayaran", label: "Pembayaran", icon: Wallet, roles: ["super", "branch"] },
   { href: "/admin/cabang", label: "Cabang", icon: MapPin, roles: ["super"] },
   { href: "/admin/marketing", label: "Marketing", icon: Users, roles: ["super"] },
+  { href: "/admin/program", label: "Program", icon: BookOpen, roles: ["super"] },
   { href: "/admin/video", label: "Video", icon: PlayCircle, roles: ["super"] },
   { href: "/admin/galeri", label: "Galeri", icon: ImageIcon, roles: ["super"] },
   { href: "/admin/lulusan", label: "Lulusan", icon: Trophy, roles: ["super"] },

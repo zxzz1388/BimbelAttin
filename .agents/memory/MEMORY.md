@@ -1,0 +1,2 @@
+- [Express TS7030 pattern](express-ts7030.md) — use `res.json(); return;` not `return res.json()` in async Express routes to avoid TS7030 errors.
+- [Bimbel DB tables](bimbel-db-tables.md) — payments, programs, site_config added in addition to existing tables; TryoutQuestion.expImg added to JSONB type (no migration needed for JSONB field additions).

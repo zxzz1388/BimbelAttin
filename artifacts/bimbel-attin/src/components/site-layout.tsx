@@ -1,9 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { Menu, Moon, Sun, X, ClipboardList, UserPlus, BookOpen, Phone } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useAnimation, useDragControls } from "framer-motion";
+import { motion, AnimatePresence, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useListDiscounts } from "@workspace/api-client-react";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const NAV = [
   { href: "/", label: "Beranda" },
@@ -70,13 +72,6 @@ function StudentToga({ size = 64 }: { size?: number }) {
   );
 }
 
-const STUDENT_FEATURES = [
-  { icon: UserPlus, label: "Daftar Sekarang", sub: "Pendaftaran online mudah", href: "/daftar", color: "text-[#c8102e]" },
-  { icon: ClipboardList, label: "Try Out Online", sub: "Latihan soal gratis", href: "/tryout", color: "text-[#d4a017]" },
-  { icon: BookOpen, label: "Lihat Program", sub: "Intensif, reguler & privat", href: "/program", color: "text-blue-400" },
-  { icon: Phone, label: "Hubungi Cabang", sub: "11 cabang Sumbar & Bengkulu", href: "/cabang", color: "text-green-400" },
-];
-
 const FLOATING_KEY = "bimbel-attin-floating-enabled";
 
 function FloatingDiskon() {
@@ -90,16 +85,30 @@ function FloatingDiskon() {
     const saved = localStorage.getItem(FLOATING_KEY);
     return saved === null ? true : saved === "true";
   });
+  const [customPromo, setCustomPromo] = useState<number | null>(null);
 
   useEffect(() => {
     const handler = (e: Event) => {
       setFloatingEnabled((e as CustomEvent<boolean>).detail);
     };
+    const promoHandler = (e: Event) => {
+      setCustomPromo((e as CustomEvent<number>).detail);
+    };
     window.addEventListener("bimbel-floating-change", handler);
-    return () => window.removeEventListener("bimbel-floating-change", handler);
+    window.addEventListener("bimbel-promo-change", promoHandler);
+    return () => {
+      window.removeEventListener("bimbel-floating-change", handler);
+      window.removeEventListener("bimbel-promo-change", promoHandler);
+    };
   }, []);
 
-  /* Continuous floating bob */
+  useEffect(() => {
+    fetch(`${BASE}/api/config/floating_promo_amount`)
+      .then((r) => r.json())
+      .then((d) => { if (d.value) setCustomPromo(Number(d.value)); })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     controls.start({
       y: [0, -12, 0],
@@ -107,7 +116,11 @@ function FloatingDiskon() {
     });
   }, [controls]);
 
-  if (!floatingEnabled || active.length === 0) return null;
+  const promoAmount = customPromo && customPromo > 0
+    ? customPromo
+    : active.length > 0 ? Math.max(...active.map((d) => d.pct)) : 0;
+
+  if (!floatingEnabled || promoAmount <= 0) return null;
 
   const handleClick = () => {
     if (!isDragging.current) setOpen((v) => !v);
@@ -115,7 +128,6 @@ function FloatingDiskon() {
 
   return (
     <>
-      {/* Full-viewport drag area */}
       <div ref={constraintsRef} className="fixed inset-0 pointer-events-none z-50" />
 
       <motion.div
@@ -129,7 +141,6 @@ function FloatingDiskon() {
         style={{ cursor: "grab" }}
         whileDrag={{ cursor: "grabbing", scale: 1.04 }}
       >
-        {/* ── Expanded panel ── */}
         <AnimatePresence>
           {open && (
             <motion.div
@@ -137,28 +148,23 @@ function FloatingDiskon() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.82, y: 16 }}
               transition={{ type: "spring", stiffness: 300, damping: 26 }}
-              className="w-72 rounded-2xl shadow-2xl overflow-hidden border border-white/10 bg-card"
+              className="w-64 rounded-2xl shadow-2xl overflow-hidden border border-white/10 bg-card"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Red header */}
+              {/* Header */}
               <div
-                className="relative px-5 pt-5 pb-4 overflow-hidden"
+                className="relative px-5 pt-5 pb-5 overflow-hidden"
                 style={{ background: "linear-gradient(135deg,#c8102e 0%,#a00d24 100%)" }}
               >
                 <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10 pointer-events-none" />
                 <div className="absolute -bottom-4 left-4 w-14 h-14 rounded-full bg-white/10 pointer-events-none" />
-                <div className="relative flex items-start justify-between z-10">
-                  <div>
-                    <p className="text-[10px] font-semibold text-white/70 tracking-[0.2em] uppercase mb-0.5">Khusus Siswa</p>
-                    <h3 className="text-2xl font-extrabold text-white leading-none">PROMO</h3>
-                    <p className="text-xl font-extrabold leading-none" style={{ color: "#ffd700" }}>DISKON</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-white/70">hingga</p>
-                    <p className="text-xl font-extrabold" style={{ color: "#ffd700" }}>
-                      Rp {Math.max(...active.map((d) => d.pct)).toLocaleString("id-ID")}
-                    </p>
-                  </div>
+                <div className="relative z-10">
+                  <p className="text-[10px] font-semibold text-white/70 tracking-[0.2em] uppercase mb-0.5">Khusus Siswa</p>
+                  <h3 className="text-2xl font-extrabold text-white leading-none">PROMO</h3>
+                  <p className="text-xl font-extrabold leading-none" style={{ color: "#ffd700" }}>DISKON</p>
+                  <p className="text-2xl font-extrabold mt-2" style={{ color: "#ffd700" }}>
+                    Rp {promoAmount.toLocaleString("id-ID")}
+                  </p>
                 </div>
                 <button
                   onClick={() => setOpen(false)}
@@ -168,63 +174,24 @@ function FloatingDiskon() {
                 </button>
               </div>
 
-              {/* Discount codes */}
-              <div className="px-4 py-3 space-y-2 border-b border-border/50">
-                {active.map((d, i) => (
-                  <motion.div
-                    key={d.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.06 + i * 0.06 }}
-                    className="flex items-center justify-between bg-muted/60 rounded-lg px-3 py-2"
-                  >
-                    <div>
-                      <code className="text-xs font-bold tracking-widest text-[#c8102e]">{d.code}</code>
-                      {d.description && (
-                        <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">{d.description}</p>
-                      )}
-                    </div>
-                    <span className="text-sm font-extrabold text-[#d4a017] shrink-0 ml-2">
-                      Rp {d.pct.toLocaleString("id-ID")}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* Student features */}
-              <div className="px-4 py-3 space-y-1">
-                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Fitur Siswa</p>
-                {STUDENT_FEATURES.map((f, i) => (
-                  <motion.div key={f.href} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
-                    <Link href={f.href} onClick={() => setOpen(false)}
-                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/60 transition-colors group"
-                    >
-                      <div className={`w-8 h-8 rounded-md bg-muted flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform ${f.color}`}>
-                        <f.icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold leading-none">{f.label}</p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">{f.sub}</p>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-
               {/* CTA */}
-              <div className="px-4 pb-4">
+              <div className="px-4 py-4">
+                <p className="text-xs text-muted-foreground mb-3 text-center">
+                  Daftar sekarang dan dapatkan potongan biaya hingga{" "}
+                  <span className="font-bold text-foreground">Rp {promoAmount.toLocaleString("id-ID")}</span>!
+                </p>
                 <Link href="/daftar" onClick={() => setOpen(false)}
                   className="block w-full text-center text-xs font-bold py-2.5 rounded-xl text-white active:scale-95 transition-transform"
                   style={{ background: "linear-gradient(135deg,#c8102e 0%,#a00d24 100%)" }}
                 >
-                  Daftar & Gunakan Kode Diskon
+                  Daftar Sekarang
                 </Link>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ── Floating trigger: student in toga ── */}
+        {/* Floating trigger */}
         <motion.button
           animate={controls}
           onClick={handleClick}
@@ -233,7 +200,6 @@ function FloatingDiskon() {
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.93 }}
         >
-          {/* Pulsing rings */}
           <motion.span
             className="absolute rounded-full pointer-events-none"
             style={{ width: 72, height: 72, top: 0, border: "2.5px solid #c8102e" }}
@@ -246,32 +212,15 @@ function FloatingDiskon() {
             animate={{ scale: [1, 1.55, 1.55], opacity: [0.5, 0, 0] }}
             transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 0.6 }}
           />
-
-          {/* Avatar */}
           <div
             className="w-[72px] h-[72px] rounded-full overflow-hidden shadow-2xl flex items-end justify-center"
             style={{ background: "linear-gradient(160deg,#fff5f5 0%,#ffeaea 100%)", border: "3px solid #c8102e" }}
           >
             <StudentToga size={72} />
           </div>
-
-          {/* PROMO badge */}
           <div className="mt-1 px-3 py-0.5 rounded-full shadow-lg" style={{ background: "linear-gradient(135deg,#c8102e 0%,#a00d24 100%)" }}>
             <span className="text-[10px] font-extrabold text-white tracking-widest uppercase">PROMO</span>
           </div>
-
-          {/* Count badge */}
-          {active.length > 0 && (
-            <motion.span
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              className="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-extrabold text-white shadow-md"
-              style={{ background: "#d4a017" }}
-            >
-              {active.length}
-            </motion.span>
-          )}
         </motion.button>
       </motion.div>
     </>
