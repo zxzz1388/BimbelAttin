@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AdminLayout, useRequireAuth } from "@/components/admin-layout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -310,16 +310,15 @@ function PaymentCard({
   saving: boolean;
 }) {
   const [form, setForm] = useState<EditForm>(() => defaultForm(payment, reg));
-  const prevOpenRef = useRef(false);
+  const wasOpenRef = useRef(false);
 
-  if (isOpen && !prevOpenRef.current) {
-    prevOpenRef.current = true;
-    const fresh = defaultForm(payment, reg);
-    if (JSON.stringify(fresh) !== JSON.stringify(form)) {
-      setTimeout(() => setForm(fresh), 0);
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      setForm(defaultForm(payment, reg));
     }
-  }
-  if (!isOpen) prevOpenRef.current = false;
+    wasOpenRef.current = isOpen;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   const programCost = Number(form.programCost) || 0;
   const voucherAmt = Number(form.voucherAmount) || 0;
@@ -640,9 +639,7 @@ export default function AdminPembayaran() {
     return {};
   }, [auth, filterBranch]);
 
-  const { data: regs = [], refetch: refetchRegs } = useListRegistrations(regParams, {
-    query: { enabled: !!auth },
-  });
+  const { data: regs = [], refetch: refetchRegs } = useListRegistrations(regParams);
 
   const { data: payments = [], refetch: refetchPay } = useQuery<PaymentRow[]>({
     queryKey: ["payments"],

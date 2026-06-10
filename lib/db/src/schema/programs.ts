@@ -5,6 +5,8 @@ export const programsTable = pgTable("programs", {
   type: text("type").notNull().unique(),
   title: text("title").notNull(),
   description: text("description").notNull(),
+  target: text("target"),
+  duration: text("duration"),
   features: jsonb("features").notNull().$type<string[]>().default([]),
 });
 

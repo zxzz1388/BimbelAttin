@@ -8,28 +8,29 @@ const DEFAULT_PROGRAMS = [
   {
     type: "reguler",
     title: "Program Reguler",
-    description: "Program bimbingan belajar reguler untuk siswa SD, SMP, dan SMA. Pembelajaran terstruktur dengan modul lengkap dan pengajar berpengalaman untuk meningkatkan pemahaman materi pelajaran sekolah.",
+    description: "Cocok untuk siswa SMP & SMA yang ingin belajar konsisten sepanjang tahun ajaran.",
+    target: "Siswa Kelas 7–12 SMP/SMA",
+    duration: "1 Semester / 1 Tahun",
     features: [
-      "Pembelajaran 3x per minggu",
-      "Modul belajar terstruktur",
-      "Try Out berkala",
-      "Konsultasi dengan pengajar",
-      "Laporan perkembangan bulanan",
-      "Kelas maksimal 10 siswa",
+      "2–3 pertemuan per minggu",
+      "Modul lengkap & latihan soal",
+      "Konsultasi dengan tentor",
+      "Try out berkala",
+      "Materi sesuai kurikulum sekolah",
     ],
   },
   {
     type: "intensif",
     title: "Program Intensif",
-    description: "Program intensif khusus persiapan UTBK/SNBT dan ujian masuk perguruan tinggi negeri. Dirancang untuk siswa kelas 12 dan alumni yang ingin lolos PTN impian.",
+    description: "Persiapan penuh menjelang UTBK/SNBT, dengan materi padat dan drilling soal intensif.",
+    target: "Siswa Kelas 12 & Alumni SMA",
+    duration: "3–6 Bulan",
     features: [
-      "Pembelajaran 5x per minggu",
-      "Mentoring intensif 1-on-1",
-      "Simulasi UTBK lengkap",
-      "Pembahasan soal mendalam",
-      "Strategi mengerjakan soal",
-      "Prediksi nilai & rekomendasi prodi",
-      "Kelas maksimal 8 siswa",
+      "Kelas harian (5–6 hari/minggu)",
+      "Drilling 1.000+ soal UTBK",
+      "Simulasi UTBK mingguan",
+      "Pembahasan personal",
+      "Kunci jawaban & strategi",
     ],
   },
 ];
@@ -38,6 +39,15 @@ async function ensureDefaultPrograms() {
   const existing = await db.select().from(programsTable);
   if (existing.length === 0) {
     await db.insert(programsTable).values(DEFAULT_PROGRAMS);
+    return;
+  }
+  for (const def of DEFAULT_PROGRAMS) {
+    const row = existing.find((r) => r.type === def.type);
+    if (row && !row.target) {
+      await db.update(programsTable)
+        .set({ target: def.target, duration: def.duration })
+        .where(eq(programsTable.type, def.type));
+    }
   }
 }
 
@@ -49,11 +59,13 @@ router.get("/programs", async (_req, res) => {
 
 router.patch("/programs/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const { title, description, features } = req.body;
+  const { title, description, target, duration, features } = req.body;
 
-  const updates: Partial<{ title: string; description: string; features: string[] }> = {};
+  const updates: Partial<{ title: string; description: string; target: string; duration: string; features: string[] }> = {};
   if (title !== undefined) updates.title = title;
   if (description !== undefined) updates.description = description;
+  if (target !== undefined) updates.target = target;
+  if (duration !== undefined) updates.duration = duration;
   if (features !== undefined) updates.features = features;
 
   const [row] = await db
