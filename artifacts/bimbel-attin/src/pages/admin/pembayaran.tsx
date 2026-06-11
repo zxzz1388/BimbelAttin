@@ -190,9 +190,7 @@ body{font-family:Arial,sans-serif;font-size:9.5px;color:#111;background:#fff}
     <img src="${logoUrl}" onerror="this.style.display='none'" alt="logo"/>
     <div class="hdr-brand-txt">
       <h1>BIMBEL ATTIN</h1>
-      <h2>BIMBINGAN BELAJAR</h2>
-      <br>🌐 www.attinbimbel.com</p>
-    </div>
+      <h2>BIMBINGAN BELAJAR</h2>www.attinbimbel.com</div>
   </div>
   <div class="hdr-title">
     <h1>KWITANSI</h1>
