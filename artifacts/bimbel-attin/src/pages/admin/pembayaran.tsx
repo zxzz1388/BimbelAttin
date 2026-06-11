@@ -191,7 +191,7 @@ body{font-family:Arial,sans-serif;font-size:9.5px;color:#111;background:#fff}
     <div class="hdr-brand-txt">
       <h1>BIMBEL ATTIN</h1>
       <h2>BIMBINGAN BELAJAR</h2>
-      <p>📍 Jl. RE. Martadinata No. 50, Bengkulu<br>📞 0812-0812-0812<br>🌐 www.attinbimbel.com</p>
+      <br>🌐 www.attinbimbel.com</p>
     </div>
   </div>
   <div class="hdr-title">
@@ -254,7 +254,7 @@ body{font-family:Arial,sans-serif;font-size:9.5px;color:#111;background:#fff}
     <div class="sigb">
       <p>Hormat Kami,</p>
       <img src="${logoUrl}" class="sigstamp" onerror="this.style.display='none'" alt=""/>
-      <div class="sigl"><div class="sn">Dede Irawan</div><div class="st">Admin Bimbel Attin</div></div>
+      <div class="sigl"><div class="sn"></div>class="st">Admin Bimbel Attin</div></div>
     </div>
   </div>
 </div>
