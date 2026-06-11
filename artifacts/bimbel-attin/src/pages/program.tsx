@@ -26,9 +26,9 @@ const FALLBACK: ProgramData[] = [
     title: "Program Reguler",
     description: "Cocok untuk siswa SMP & SMA yang ingin belajar konsisten sepanjang tahun ajaran.",
     target: "Siswa Kelas 7–12 SMP/SMA",
-    duration: "1 Semester / 1 Tahun",
+    duration: "2 Semester / 1 Tahun",
     features: [
-      "2–3 pertemuan per minggu",
+      "4 pertemuan per minggu",
       "Modul lengkap & latihan soal",
       "Konsultasi dengan tentor",
       "Try out berkala",
@@ -41,7 +41,7 @@ const FALLBACK: ProgramData[] = [
     title: "Program Intensif",
     description: "Persiapan penuh menjelang UTBK/SNBT, dengan materi padat dan drilling soal intensif.",
     target: "Siswa Kelas 12 & Alumni SMA",
-    duration: "3–6 Bulan",
+    duration: "2 Bulan",
     features: [
       "Kelas harian (5–6 hari/minggu)",
       "Drilling 1.000+ soal UTBK",
