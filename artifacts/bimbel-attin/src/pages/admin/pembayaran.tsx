@@ -215,7 +215,7 @@ body{font-family:Arial,sans-serif;font-size:9.5px;color:#111;background:#fff}
     <div class="fr"><span class="fl">Nama Siswa</span><span class="fc">:</span><span class="fv">${reg.name}</span></div>
     <div class="fr"><span class="fl">Sekolah</span><span class="fc">:</span><span class="fv">${reg.school??"—"}</span></div>
     <div class="fr"><span class="fl">Kelas</span><span class="fc">:</span><span class="fv">${reg.grade??"—"}</span></div>
-    <div class="fr"><span class="fl">Cabang</span><span class="fc">:</span><span class="fv">ATTIN ${reg.branch.toUpperCase()}</span></div>
+    <div class="fr"><span class="fl">Cabang</span><span class="fc">:</span><span class="fv">${reg.branch.toUpperCase()}</span></div>
     <div class="fr"><span class="fl">No. HP</span><span class="fc">:</span><span class="fv">${reg.phone}</span></div>
   </div>
   <div class="bs">
@@ -254,13 +254,13 @@ body{font-family:Arial,sans-serif;font-size:9.5px;color:#111;background:#fff}
     <div class="sigb">
       <p>Hormat Kami,</p>
       <img src="${logoUrl}" class="sigstamp" onerror="this.style.display='none'" alt=""/>
-      <div class="sigl"><div class="sn"></div>class="st">Admin Bimbel Attin</div></div>
+      <div class="sigl"><div </div>Admin Bimbel Attin</div></div>
     </div>
   </div>
 </div>
 <div class="footer">
   <div class="fc2"><span class="fi">🛡️</span><div>Terima kasih atas kepercayaan Anda kepada Bimbel Attin. Semangat belajar, raih prestasi gemilang!</div></div>
-  <div class="fc2"><span class="fi">💬</span><div><b>Butuh Bantuan?</b><br>Hubungi Admin Attin<br>0812-0812-0812</div></div>
+  <div class="fc2"><span class="fi">💬</span><div><b>Butuh Bantuan?</b><br>Hubungi Admin Attin<br></div></div>
   <div class="fc2"><span class="fi">📄</span><div>Simpan kwitansi ini sebagai bukti pembayaran yang sah.</div></div>
 </div>
 </div>
