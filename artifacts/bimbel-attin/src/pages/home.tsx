@@ -208,7 +208,7 @@ export default function Home() {
                   belajar konsisten sepanjang tahun.
                 </p>
                 <ul className="space-y-2 text-sm mb-6">
-                  <li className="flex gap-2"><span className="text-primary font-bold">•</span> 2–3 pertemuan per minggu</li>
+                  <li className="flex gap-2"><span className="text-primary font-bold">•</span> 4 pertemuan per minggu</li>
                   <li className="flex gap-2"><span className="text-primary font-bold">•</span> Modul lengkap &amp; latihan soal</li>
                   <li className="flex gap-2"><span className="text-primary font-bold">•</span> Tryout berkala</li>
                 </ul>
