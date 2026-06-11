@@ -10,3 +10,4 @@ export * from "./marketing";
 export * from "./payments";
 export * from "./programs";
 export * from "./site_config";
+export * from "./payment-history";

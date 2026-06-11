@@ -272,7 +272,6 @@ export default function Home() {
           <motion.div {...fadeUp} className="max-w-2xl mb-10">
             <Badge variant="outline" className="mb-3">Jaringan Cabang</Badge>
             <h2 className="text-3xl md:text-4xl font-extrabold mb-3">{branches?.length ?? 11} cabang siap menyambutmu.</h2>
-            <p className="text-muted-foreground">Tersebar di Sumatera Barat dan Bengkulu, dekat dengan rumahmu.</p>
           </motion.div>
           <div className="flex flex-wrap gap-2 md:gap-3">
             {(branches ?? []).map((b, i) => (

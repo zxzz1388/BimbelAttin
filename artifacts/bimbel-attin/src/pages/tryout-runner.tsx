@@ -208,9 +208,9 @@ export default function TryoutRunnerPage() {
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.25 }}
           >
-            <Card>
+            <Card className="overflow-hidden">
               <CardContent className="p-6 md:p-8">
-                <p className="text-base md:text-lg font-medium mb-4 leading-relaxed">{q.q}</p>
+                <p className="text-base md:text-lg font-medium mb-4 leading-relaxed break-words">{q.q}</p>
                 {q.img && (
                   <div className="mb-5">
                     <img
@@ -239,7 +239,7 @@ export default function TryoutRunnerPage() {
                         }`}>
                           {String.fromCharCode(65 + j)}
                         </span>
-                        <span>{opt}</span>
+                        <span className="flex-1 min-w-0 break-words">{opt}</span>
                       </button>
                     );
                   })}

@@ -75,7 +75,7 @@ function insertAtCursor(textarea: HTMLTextAreaElement | null, symbol: string): s
 type Question = { q: string; img?: string | null; opts: string[]; ans: number; exp?: string | null; expImg?: string | null };
 type FormState = { title: string; description: string; cat: string; grade: string; subject: string; duration: number; questions: Question[] };
 
-const emptyQuestion = (): Question => ({ q: "", img: "", opts: ["", "", "", "", ""], ans: 0, exp: "" });
+const emptyQuestion = (): Question => ({ q: "", img: "", opts: ["", "", "", "", ""], ans: 0, exp: "", expImg: "" });
 const empty = (): FormState => ({ title: "", description: "", cat: "", grade: "", subject: "", duration: 30, questions: [emptyQuestion()] });
 
 function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose: () => void }) {
@@ -103,6 +103,7 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
         opts: [...q.opts, "", "", "", "", ""].slice(0, 5),
         ans: q.ans,
         exp: q.exp ?? "",
+        expImg: q.expImg ?? "",
       })),
     });
     setLoaded(true);
@@ -143,6 +144,7 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
         opts: q.opts,
         ans: q.ans,
         exp: q.exp || null,
+        expImg: q.expImg || null,
       })),
     };
     const onSuccess = () => {

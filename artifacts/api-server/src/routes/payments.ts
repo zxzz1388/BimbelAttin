@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, paymentsTable, registrationsTable } from "@workspace/db";
-import { desc, eq } from "drizzle-orm";
+import { db, paymentsTable, registrationsTable, paymentHistoryTable } from "@workspace/db";
+import { desc, eq, asc } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -74,6 +74,53 @@ router.get("/payments/:id", async (req, res) => {
     return;
   }
   res.json(row);
+});
+
+router.get("/payments/:id/history", async (req, res) => {
+  const id = Number(req.params.id);
+  const entries = await db
+    .select()
+    .from(paymentHistoryTable)
+    .where(eq(paymentHistoryTable.paymentId, id))
+    .orderBy(asc(paymentHistoryTable.installmentNo));
+  res.json(entries);
+});
+
+router.post("/payments/:id/history", async (req, res) => {
+  const paymentId = Number(req.params.id);
+  const [existing] = await db.select().from(paymentsTable).where(eq(paymentsTable.id, paymentId));
+  if (!existing) { res.status(404).json({ error: "Payment not found" }); return; }
+
+  const { amount, paymentMethod, notes } = req.body;
+  if (!amount || Number(amount) <= 0) { res.status(400).json({ error: "amount must be > 0" }); return; }
+
+  const existingHistory = await db
+    .select({ id: paymentHistoryTable.id })
+    .from(paymentHistoryTable)
+    .where(eq(paymentHistoryTable.paymentId, paymentId));
+  const installmentNo = existingHistory.length + 1;
+  const kwitansiNo = genKwitansi();
+
+  const [histEntry] = await db.insert(paymentHistoryTable).values({
+    paymentId,
+    registrationId: existing.registrationId,
+    kwitansiNo,
+    amount: Number(amount),
+    paymentMethod: paymentMethod || null,
+    notes: notes || null,
+    installmentNo,
+  }).returning();
+
+  const newTotalPaid = existing.totalPaid + Number(amount);
+  const newStatus = deriveStatus(existing.programCost, existing.voucherAmount, newTotalPaid, existing.dueDate);
+
+  const [updatedPayment] = await db
+    .update(paymentsTable)
+    .set({ totalPaid: newTotalPaid, status: newStatus, updatedAt: new Date() })
+    .where(eq(paymentsTable.id, paymentId))
+    .returning();
+
+  res.status(201).json({ history: histEntry, payment: updatedPayment });
 });
 
 router.post("/payments", async (req, res) => {
