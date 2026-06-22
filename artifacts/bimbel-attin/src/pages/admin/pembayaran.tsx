@@ -257,7 +257,7 @@ body{font-family:Arial,sans-serif;font-size:9.5px;color:#111;background:#fff}
   </div>
 </div>
 <div class="footer">
-  <div class="fc2"><span class="fi">🛡️</span><div>Terima kasih atas kepercayaan Anda kepada Bimbel Attin. Semangat belajar, raih prestasi gemilang!</div></div>
+  <div class="fc2"><span class="fi">👫</span><div>Terima kasih atas kepercayaan Anda kepada Bimbel Attin. Semangat belajar, raih prestasi gemilang!</div></div>
   <div class="fc2"><span class="fi">💬</span><div><b>Butuh Bantuan?</b><br>Hubungi Admin Attin<br></div></div>
   <div class="fc2"><span class="fi">📄</span><div>Simpan kwitansi ini sebagai bukti pembayaran yang sah.</div></div>
 </div>
