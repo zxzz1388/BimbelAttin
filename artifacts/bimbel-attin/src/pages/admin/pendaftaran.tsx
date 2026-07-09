@@ -66,11 +66,12 @@ export default function AdminPendaftaran() {
     ? regs.filter((r) => r.discCode?.toLowerCase().includes(searchCode.trim().toLowerCase()))
     : regs;
 
-  function downloadCSV() {
-    const headers = ["Nama", "HP", "Email", "Sekolah", "Kelas", "Program", "Cabang", "Kode Diskon", "Nominal Diskon", "Status", "Tanggal Daftar"];
+  async function downloadExcel() {
+    const headers = ["Nama", "HP", "HP Orang Tua", "Email", "Sekolah", "Kelas", "Program", "Cabang", "Kode Diskon", "Nominal Diskon", "Status", "Tanggal Daftar"];
     const rows = displayedRegs.map((r) => [
       r.name,
       r.phone,
+      r.parentPhone ?? "",
       r.email ?? "",
       r.school ?? "",
       r.grade ?? "",
@@ -81,13 +82,11 @@ export default function AdminPendaftaran() {
       r.status,
       new Date(r.createdAt).toLocaleString("id-ID"),
     ]);
-    const csv = [headers, ...rows]
-      .map((row) => row.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
-      .join("\n");
-    const a = document.createElement("a");
-    a.href = "data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + csv);
-    a.download = `pendaftaran_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
+    const XLSX = await import("xlsx");
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Pendaftaran");
+    XLSX.writeFile(wb, `pendaftaran_${new Date().toISOString().slice(0, 10)}.xlsx`);
   }
 
   async function handleApproveWithBilling(skipBilling = false) {
@@ -145,8 +144,8 @@ export default function AdminPendaftaran() {
               />
             </div>
           )}
-          <Button size="sm" variant="outline" onClick={downloadCSV} className="h-9 gap-1.5 shrink-0">
-            <Download className="w-3.5 h-3.5" /> Download CSV
+          <Button size="sm" variant="outline" onClick={downloadExcel} className="h-9 gap-1.5 shrink-0">
+            <Download className="w-3.5 h-3.5" /> Download Excel
           </Button>
         </div>
 

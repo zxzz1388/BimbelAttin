@@ -12,6 +12,16 @@ import { BookOpen, Clock, GraduationCap, Plus, Save, Trash2, Users } from "lucid
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
+const PROGRAM_META: Record<string, { accent: string; accentDark: string; icon: typeof BookOpen; label: string; order: number }> = {
+  calistung: { accent: "#2f9e5c", accentDark: "#237a46", icon: Users, label: "Calistung", order: 0 },
+  reguler: { accent: "#c8102e", accentDark: "#a00d24", icon: BookOpen, label: "Reguler", order: 1 },
+  intensif: { accent: "#d4a017", accentDark: "#b8860b", icon: GraduationCap, label: "Intensif", order: 2 },
+};
+
+function metaFor(type: string) {
+  return PROGRAM_META[type] ?? { accent: "#c8102e", accentDark: "#a00d24", icon: BookOpen, label: type, order: 99 };
+}
+
 type ProgramData = {
   id: number;
   type: string;
@@ -41,9 +51,10 @@ function ProgramEditor({ program }: { program: ProgramData }) {
     setDirty(false);
   }, [program]);
 
-  const isReguler = program.type === "reguler";
-  const accentColor = isReguler ? "#c8102e" : "#d4a017";
-  const typeLabel = isReguler ? "Reguler" : "Intensif";
+  const meta = metaFor(program.type);
+  const accentColor = meta.accent;
+  const typeLabel = meta.label;
+  const Icon = meta.icon;
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -80,9 +91,7 @@ function ProgramEditor({ program }: { program: ProgramData }) {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: `${accentColor}20` }}>
-              {isReguler
-                ? <BookOpen className="w-5 h-5" style={{ color: accentColor }} />
-                : <GraduationCap className="w-5 h-5" style={{ color: accentColor }} />}
+              <Icon className="w-5 h-5" style={{ color: accentColor }} />
             </div>
             <div>
               <h2 className="font-bold text-base">Program {typeLabel}</h2>
@@ -221,7 +230,7 @@ function ProgramEditor({ program }: { program: ProgramData }) {
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending || !dirty}
             className="w-full gap-2"
-            style={dirty ? { background: `linear-gradient(135deg,${accentColor},${isReguler ? "#a00d24" : "#b8860b"})` } : {}}
+            style={dirty ? { background: `linear-gradient(135deg,${accentColor},${meta.accentDark})` } : {}}
           >
             <Save className="w-4 h-4" />
             {mutation.isPending ? "Menyimpan..." : "Simpan Perubahan"}
@@ -255,9 +264,9 @@ export default function AdminProgram() {
           <span className="text-sm">Memuat program...</span>
         </div>
       ) : (
-        <div className="grid md:grid-cols-2 gap-6 max-w-4xl">
+        <div className="grid md:grid-cols-2 gap-6 max-w-6xl">
           {programs
-            .sort((a, b) => (a.type === "reguler" ? -1 : 1))
+            .sort((a, b) => metaFor(a.type).order - metaFor(b.type).order)
             .map((p) => <ProgramEditor key={p.id} program={p} />)}
         </div>
       )}

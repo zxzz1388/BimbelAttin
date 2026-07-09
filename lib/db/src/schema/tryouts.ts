@@ -7,10 +7,15 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 
+export type TryoutOption = {
+  text: string;
+  img?: string | null;
+};
+
 export type TryoutQuestion = {
   q: string;
   img?: string | null;
-  opts: string[];
+  opts: TryoutOption[];
   ans: number;
   exp?: string | null;
   expImg?: string | null;

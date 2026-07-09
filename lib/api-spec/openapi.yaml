@@ -868,6 +868,9 @@ components:
           type: string
         phone:
           type: string
+        parentPhone:
+          type: string
+          nullable: true
         email:
           type: string
           nullable: true
@@ -906,6 +909,9 @@ components:
           type: string
         phone:
           type: string
+        parentPhone:
+          type: string
+          nullable: true
         email:
           type: string
           nullable: true
@@ -1135,6 +1141,16 @@ components:
           nullable: true
       required: [valid]
 
+    TryoutOption:
+      type: object
+      properties:
+        text:
+          type: string
+        img:
+          type: string
+          nullable: true
+      required: [text]
+
     TryoutQuestion:
       type: object
       properties:
@@ -1146,7 +1162,7 @@ components:
         opts:
           type: array
           items:
-            type: string
+            $ref: "#/components/schemas/TryoutOption"
         ans:
           type: integer
         exp:

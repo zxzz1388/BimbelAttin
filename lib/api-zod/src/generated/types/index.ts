@@ -33,6 +33,7 @@ export * from "./registrationStatusInput";
 export * from "./statsOverview";
 export * from "./tryout";
 export * from "./tryoutInput";
+export * from "./tryoutOption";
 export * from "./tryoutQuestion";
 export * from "./tryoutSummary";
 export * from "./uploadUrlRequest";

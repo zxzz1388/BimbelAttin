@@ -10,6 +10,7 @@ export const registrationsTable = pgTable("registrations", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   name: text("name").notNull(),
   phone: text("phone").notNull(),
+  parentPhone: text("parent_phone"),
   email: text("email"),
   school: text("school"),
   grade: text("grade"),

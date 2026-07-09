@@ -26,6 +26,7 @@ export interface Registration {
   id: number;
   name: string;
   phone: string;
+  parentPhone?: string | null;
   email?: string | null;
   school?: string | null;
   grade?: string | null;
@@ -99,6 +100,7 @@ export interface BranchInput {
 export interface RegistrationInput {
   name: string;
   phone: string;
+  parentPhone?: string | null;
   email?: string | null;
   school?: string | null;
   grade?: string | null;
@@ -197,10 +199,15 @@ export interface DiscountValidation {
   description?: string | null;
 }
 
+export interface TryoutOption {
+  text: string;
+  img?: string | null;
+}
+
 export interface TryoutQuestion {
   q: string;
   img?: string | null;
-  opts: string[];
+  opts: TryoutOption[];
   ans: number;
   exp?: string | null;
   expImg?: string | null;

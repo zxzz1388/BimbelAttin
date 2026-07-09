@@ -27,8 +27,14 @@ import {
   type TryoutSummary,
 } from "@workspace/api-client-react";
 import { ChevronDown, ChevronUp, Filter, Pencil, Plus, Trash2 } from "lucide-react";
+import { MathText } from "@/components/math-text";
+import { normalizeOpt } from "@/lib/tryout-option";
 
-const GRADES = ["Kelas 7", "Kelas 8", "Kelas 9", "Kelas 10", "Kelas 11", "Kelas 12", "UTBK/SNBT"];
+const GRADES = [
+  "Kelas 1", "Kelas 2", "Kelas 3", "Kelas 4", "Kelas 5", "Kelas 6",
+  "Kelas 7", "Kelas 8", "Kelas 9", "Kelas 10", "Kelas 11", "Kelas 12",
+  "UTBK/SNBT", "Alumni",
+];
 const SUBJECTS = [
   "Matematika", "Fisika", "Kimia", "Biologi",
   "TPS", "Literasi", "Bahasa Indonesia", "Bahasa Inggris",
@@ -72,10 +78,12 @@ function insertAtCursor(textarea: HTMLTextAreaElement | null, symbol: string): s
   return newVal;
 }
 
-type Question = { q: string; img?: string | null; opts: string[]; ans: number; exp?: string | null; expImg?: string | null };
+type Option = { text: string; img?: string | null };
+type Question = { q: string; img?: string | null; opts: Option[]; ans: number; exp?: string | null; expImg?: string | null };
 type FormState = { title: string; description: string; cat: string; grade: string; subject: string; duration: number; questions: Question[] };
 
-const emptyQuestion = (): Question => ({ q: "", img: "", opts: ["", "", "", "", ""], ans: 0, exp: "", expImg: "" });
+const emptyOpts = (): Option[] => [{ text: "", img: "" }, { text: "", img: "" }, { text: "", img: "" }, { text: "", img: "" }, { text: "", img: "" }];
+const emptyQuestion = (): Question => ({ q: "", img: "", opts: emptyOpts(), ans: 0, exp: "", expImg: "" });
 const empty = (): FormState => ({ title: "", description: "", cat: "", grade: "", subject: "", duration: 30, questions: [emptyQuestion()] });
 
 function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose: () => void }) {
@@ -100,7 +108,7 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
       questions: existing.questions.map((q) => ({
         q: q.q,
         img: q.img ?? "",
-        opts: [...q.opts, "", "", "", "", ""].slice(0, 5),
+        opts: [...q.opts.map(normalizeOpt), { text: "", img: "" }, { text: "", img: "" }, { text: "", img: "" }, { text: "", img: "" }, { text: "", img: "" }].slice(0, 5),
         ans: q.ans,
         exp: q.exp ?? "",
         expImg: q.expImg ?? "",
@@ -114,9 +122,9 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
     copy[i] = { ...copy[i], ...patch } as Question;
     setForm({ ...form, questions: copy });
   };
-  const setOpt = (i: number, j: number, value: string) => {
+  const setOpt = (i: number, j: number, patch: Partial<Option>) => {
     const copy = [...form.questions];
-    const opts = [...copy[i]!.opts]; opts[j] = value;
+    const opts = [...copy[i]!.opts]; opts[j] = { ...opts[j]!, ...patch };
     copy[i] = { ...copy[i]!, opts };
     setForm({ ...form, questions: copy });
   };
@@ -141,7 +149,7 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
       questions: form.questions.map((q) => ({
         q: q.q,
         img: q.img || null,
-        opts: q.opts,
+        opts: q.opts.map((o) => ({ text: o.text, img: o.img || null })),
         ans: q.ans,
         exp: q.exp || null,
         expImg: q.expImg || null,
@@ -230,6 +238,12 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
                   required
                 />
                 <MathPalette onInsert={(s) => insertMath(i, s)} />
+                {q.q && (
+                  <div className="text-sm p-2 rounded-md bg-muted/40 border">
+                    <span className="text-[10px] text-muted-foreground block mb-1">Pratinjau:</span>
+                    <MathText text={q.q} />
+                  </div>
+                )}
               </div>
 
               {/* Question image */}
@@ -244,19 +258,34 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
               </div>
 
               {/* Options */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {q.opts.map((o, j) => (
-                  <div key={j} className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setQ(i, { ans: j })}
-                      className={`w-7 h-7 shrink-0 rounded-md flex items-center justify-center text-xs font-bold transition-colors ${
-                        q.ans === j ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"
-                      }`}
-                    >
-                      {String.fromCharCode(65 + j)}
-                    </button>
-                    <Input value={o} onChange={(e) => setOpt(i, j, e.target.value)} placeholder={`Opsi ${String.fromCharCode(65 + j)}`} required />
+                  <div key={j} className="space-y-1.5 p-2 rounded-md border bg-muted/20">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setQ(i, { ans: j })}
+                        className={`w-7 h-7 shrink-0 rounded-md flex items-center justify-center text-xs font-bold transition-colors ${
+                          q.ans === j ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + j)}
+                      </button>
+                      <Input value={o.text} onChange={(e) => setOpt(i, j, { text: e.target.value })} placeholder={`Opsi ${String.fromCharCode(65 + j)}`} required />
+                    </div>
+                    {o.text && (
+                      <div className="text-xs pl-9 text-muted-foreground">
+                        <MathText text={o.text} />
+                      </div>
+                    )}
+                    <div className="pl-9">
+                      <FileUpload
+                        value={o.img ?? ""}
+                        onChange={(url) => setOpt(i, j, { img: url })}
+                        label="Upload gambar opsi (opsional)"
+                        preview="image"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -267,6 +296,12 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
                 <div>
                   <Label className="text-xs">Pembahasan (opsional)</Label>
                   <Textarea value={q.exp ?? ""} onChange={(e) => setQ(i, { exp: e.target.value })} placeholder="Penjelasan jawaban yang benar..." rows={2} />
+                  {q.exp && (
+                    <div className="text-sm p-2 mt-1.5 rounded-md bg-muted/40 border">
+                      <span className="text-[10px] text-muted-foreground block mb-1">Pratinjau:</span>
+                      <MathText text={q.exp} />
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs">Gambar Pembahasan (opsional)</Label>
@@ -387,9 +422,11 @@ function TryoutPreview({ id }: { id: number }) {
     <div className="mt-4 space-y-2 border-t pt-4">
       {data.questions.map((q, i) => (
         <div key={i} className="text-sm bg-muted/40 p-3 rounded-md">
-          <p className="font-medium mb-1">{i + 1}. {q.q}</p>
+          <p className="font-medium mb-1"><MathText text={`${i + 1}. ${q.q}`} /></p>
           {q.img && <img src={q.img} alt="soal" className="max-h-32 rounded mb-1 border" />}
-          <p className="text-xs text-muted-foreground">Jawaban: {String.fromCharCode(65 + q.ans)} — {q.opts[q.ans]}</p>
+          <p className="text-xs text-muted-foreground">
+            Jawaban: {String.fromCharCode(65 + q.ans)} — <MathText text={normalizeOpt(q.opts[q.ans] ?? { text: "" }).text} />
+          </p>
         </div>
       ))}
     </div>

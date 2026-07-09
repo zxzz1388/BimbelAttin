@@ -6,10 +6,24 @@ const router: IRouter = Router();
 
 const DEFAULT_PROGRAMS = [
   {
+    type: "calistung",
+    title: "Program Calistung",
+    description: "Belajar membaca, menulis, dan berhitung dengan metode menyenangkan untuk siswa SD kelas awal.",
+    target: "Siswa Kelas 1–3 SD",
+    duration: "Fleksibel / Berkelanjutan",
+    features: [
+      "Metode belajar sambil bermain",
+      "Modul membaca, menulis & berhitung",
+      "Pendampingan personal tentor",
+      "Laporan perkembangan berkala",
+      "Kelas kecil & nyaman",
+    ],
+  },
+  {
     type: "reguler",
     title: "Program Reguler",
     description: "Cocok untuk siswa SMP & SMA yang ingin belajar konsisten sepanjang tahun ajaran.",
-    target: "Siswa Kelas 7–12 SMP/SMA",
+    target: "Siswa Kelas 4–12 SD/SMP/SMA",
     duration: "1 Semester / 1 Tahun",
     features: [
       "2–3 pertemuan per minggu",
@@ -40,6 +54,10 @@ async function ensureDefaultPrograms() {
   if (existing.length === 0) {
     await db.insert(programsTable).values(DEFAULT_PROGRAMS);
     return;
+  }
+  const missing = DEFAULT_PROGRAMS.filter((def) => !existing.some((r) => r.type === def.type));
+  if (missing.length > 0) {
+    await db.insert(programsTable).values(missing);
   }
   for (const def of DEFAULT_PROGRAMS) {
     const row = existing.find((r) => r.type === def.type);

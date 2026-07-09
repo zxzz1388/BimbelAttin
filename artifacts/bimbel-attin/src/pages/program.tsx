@@ -22,10 +22,25 @@ type ProgramData = {
 const FALLBACK: ProgramData[] = [
   {
     id: 1,
+    type: "calistung",
+    title: "Program Calistung",
+    description: "Belajar membaca, menulis, dan berhitung dengan metode menyenangkan untuk siswa SD kelas awal.",
+    target: "Siswa Kelas 1–3 SD",
+    duration: "Fleksibel / Berkelanjutan",
+    features: [
+      "Metode belajar sambil bermain",
+      "Modul membaca, menulis & berhitung",
+      "Pendampingan personal tentor",
+      "Laporan perkembangan berkala",
+      "Kelas kecil & nyaman",
+    ],
+  },
+  {
+    id: 2,
     type: "reguler",
     title: "Program Reguler",
-    description: "Cocok untuk siswa SMP & SMA yang ingin belajar konsisten sepanjang tahun ajaran.",
-    target: "Siswa Kelas 7–12 SMP/SMA",
+    description: "Cocok untuk siswa SD-SMA yang ingin belajar konsisten sepanjang tahun ajaran.",
+    target: "Siswa Kelas 4–12 SD/SMP/SMA",
     duration: "2 Semester / 1 Tahun",
     features: [
       "4 pertemuan per minggu",
@@ -36,7 +51,7 @@ const FALLBACK: ProgramData[] = [
     ],
   },
   {
-    id: 2,
+    id: 3,
     type: "intensif",
     title: "Program Intensif",
     description: "Persiapan penuh menjelang UTBK/SNBT, dengan materi padat dan drilling soal intensif.",
@@ -52,6 +67,16 @@ const FALLBACK: ProgramData[] = [
   },
 ];
 
+const PROGRAM_META: Record<string, { accent: string; accentDark: string; icon: typeof BookOpen; order: number }> = {
+  calistung: { accent: "#2f9e5c", accentDark: "#237a46", icon: Users, order: 0 },
+  reguler: { accent: "#c8102e", accentDark: "#a00d24", icon: BookOpen, order: 1 },
+  intensif: { accent: "#d4a017", accentDark: "#b8860b", icon: GraduationCap, order: 2 },
+};
+
+function metaFor(type: string) {
+  return PROGRAM_META[type] ?? { accent: "#c8102e", accentDark: "#a00d24", icon: BookOpen, order: 99 };
+}
+
 export default function ProgramPage() {
   const { data: programs = FALLBACK } = useQuery<ProgramData[]>({
     queryKey: ["programs-public"],
@@ -63,7 +88,7 @@ export default function ProgramPage() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const sorted = [...programs].sort((a, b) => (a.type === "reguler" ? -1 : 1));
+  const sorted = [...programs].sort((a, b) => metaFor(a.type).order - metaFor(b.type).order);
 
   return (
     <SiteLayout>
@@ -78,11 +103,11 @@ export default function ProgramPage() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6 mt-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
           {sorted.map((p, i) => {
-            const isReguler = p.type === "reguler";
-            const accentColor = isReguler ? "#c8102e" : "#d4a017";
-            const Icon = isReguler ? BookOpen : GraduationCap;
+            const meta = metaFor(p.type);
+            const accentColor = meta.accent;
+            const Icon = meta.icon;
             return (
               <motion.div
                 key={p.id}
@@ -134,7 +159,7 @@ export default function ProgramPage() {
                       </div>
                     )}
 
-                    <Button asChild className="w-full" style={{ background: `linear-gradient(135deg,${accentColor},${isReguler ? "#a00d24" : "#b8860b"})` }}>
+                    <Button asChild className="w-full" style={{ background: `linear-gradient(135deg,${accentColor},${meta.accentDark})` }}>
                       <Link href="/daftar">Daftar Program Ini</Link>
                     </Button>
                   </CardContent>

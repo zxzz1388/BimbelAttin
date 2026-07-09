@@ -5,11 +5,12 @@
  * Bimbel Attin Indonesia API
  * OpenAPI spec version: 0.1.0
  */
+import type { TryoutOption } from "./tryoutOption";
 
 export interface TryoutQuestion {
   q: string;
   img?: string | null;
-  opts: string[];
+  opts: TryoutOption[];
   ans: number;
   exp?: string | null;
   expImg?: string | null;

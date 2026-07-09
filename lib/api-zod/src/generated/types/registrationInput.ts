@@ -9,6 +9,7 @@
 export interface RegistrationInput {
   name: string;
   phone: string;
+  parentPhone?: string | null;
   email?: string | null;
   school?: string | null;
   grade?: string | null;

@@ -64,6 +64,7 @@ router.post("/registrations", async (req, res) => {
     .values({
       name: body.name,
       phone: body.phone,
+      parentPhone: body.parentPhone ?? null,
       email: body.email ?? null,
       school: body.school ?? null,
       grade: body.grade ?? null,

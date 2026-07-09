@@ -131,6 +131,7 @@ export const GetAdminStatsResponse = zod.object({
       id: zod.number(),
       name: zod.string(),
       phone: zod.string(),
+      parentPhone: zod.string().nullish(),
       email: zod.string().nullish(),
       school: zod.string().nullish(),
       grade: zod.string().nullish(),
@@ -241,6 +242,7 @@ export const ListRegistrationsResponseItem = zod.object({
   id: zod.number(),
   name: zod.string(),
   phone: zod.string(),
+  parentPhone: zod.string().nullish(),
   email: zod.string().nullish(),
   school: zod.string().nullish(),
   grade: zod.string().nullish(),
@@ -260,6 +262,7 @@ export const ListRegistrationsResponse = zod.array(
 export const CreateRegistrationBody = zod.object({
   name: zod.string(),
   phone: zod.string(),
+  parentPhone: zod.string().nullish(),
   email: zod.string().nullish(),
   school: zod.string().nullish(),
   grade: zod.string().nullish(),
@@ -283,6 +286,7 @@ export const UpdateRegistrationResponse = zod.object({
   id: zod.number(),
   name: zod.string(),
   phone: zod.string(),
+  parentPhone: zod.string().nullish(),
   email: zod.string().nullish(),
   school: zod.string().nullish(),
   grade: zod.string().nullish(),
@@ -527,7 +531,12 @@ export const CreateTryoutBody = zod.object({
     zod.object({
       q: zod.string(),
       img: zod.string().nullish(),
-      opts: zod.array(zod.string()),
+      opts: zod.array(
+        zod.object({
+          text: zod.string(),
+          img: zod.string().nullish(),
+        }),
+      ),
       ans: zod.number(),
       exp: zod.string().nullish(),
       expImg: zod.string().nullish(),
@@ -551,7 +560,12 @@ export const GetTryoutResponse = zod.object({
     zod.object({
       q: zod.string(),
       img: zod.string().nullish(),
-      opts: zod.array(zod.string()),
+      opts: zod.array(
+        zod.object({
+          text: zod.string(),
+          img: zod.string().nullish(),
+        }),
+      ),
       ans: zod.number(),
       exp: zod.string().nullish(),
       expImg: zod.string().nullish(),
@@ -575,7 +589,12 @@ export const UpdateTryoutBody = zod.object({
     zod.object({
       q: zod.string(),
       img: zod.string().nullish(),
-      opts: zod.array(zod.string()),
+      opts: zod.array(
+        zod.object({
+          text: zod.string(),
+          img: zod.string().nullish(),
+        }),
+      ),
       ans: zod.number(),
       exp: zod.string().nullish(),
       expImg: zod.string().nullish(),
@@ -595,7 +614,12 @@ export const UpdateTryoutResponse = zod.object({
     zod.object({
       q: zod.string(),
       img: zod.string().nullish(),
-      opts: zod.array(zod.string()),
+      opts: zod.array(
+        zod.object({
+          text: zod.string(),
+          img: zod.string().nullish(),
+        }),
+      ),
       ans: zod.number(),
       exp: zod.string().nullish(),
       expImg: zod.string().nullish(),

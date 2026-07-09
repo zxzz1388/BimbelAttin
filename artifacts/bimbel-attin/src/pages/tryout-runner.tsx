@@ -8,6 +8,8 @@ import { Progress } from "@/components/ui/progress";
 import { useGetTryout, getGetTryoutQueryKey } from "@workspace/api-client-react";
 import { Check, ChevronLeft, ChevronRight, Clock, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { MathText } from "@/components/math-text";
+import { normalizeOpt } from "@/lib/tryout-option";
 
 export default function TryoutRunnerPage() {
   const [, params] = useRoute<{ id: string }>("/tryout/:id");
@@ -122,7 +124,7 @@ export default function TryoutRunnerPage() {
                         {correct ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
                       </Badge>
                       <div className="flex-1">
-                        <p className="font-medium">{i + 1}. {q.q}</p>
+                        <p className="font-medium"><MathText text={`${i + 1}. ${q.q}`} /></p>
                         {q.img && (
                           <img
                             src={q.img}
@@ -133,22 +135,28 @@ export default function TryoutRunnerPage() {
                       </div>
                     </div>
                     <div className="space-y-1.5 ml-9 mb-3">
-                      {q.opts.map((o, j) => (
-                        <div
-                          key={j}
-                          className={`text-sm px-3 py-1.5 rounded-md ${
-                            j === q.ans ? "bg-primary/10 text-primary font-medium" :
-                            j === selected ? "bg-destructive/10 text-destructive" : "text-muted-foreground"
-                          }`}
-                        >
-                          {String.fromCharCode(65 + j)}. {o}
-                        </div>
-                      ))}
+                      {q.opts.map((o, j) => {
+                        const opt = normalizeOpt(o);
+                        return (
+                          <div
+                            key={j}
+                            className={`text-sm px-3 py-1.5 rounded-md ${
+                              j === q.ans ? "bg-primary/10 text-primary font-medium" :
+                              j === selected ? "bg-destructive/10 text-destructive" : "text-muted-foreground"
+                            }`}
+                          >
+                            <span>{String.fromCharCode(65 + j)}. <MathText text={opt.text} /></span>
+                            {opt.img && (
+                              <img src={opt.img} alt={`Opsi ${String.fromCharCode(65 + j)}`} className="mt-1.5 max-h-32 rounded-md border object-contain" />
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                     {(q.exp || q.expImg) && (
                       <div className="ml-9 text-sm bg-muted/50 rounded-md p-3">
                         {q.exp && (
-                          <p><span className="font-semibold">Pembahasan: </span>{q.exp}</p>
+                          <p><span className="font-semibold">Pembahasan: </span><MathText text={q.exp} /></p>
                         )}
                         {q.expImg && (
                           <img
@@ -210,7 +218,7 @@ export default function TryoutRunnerPage() {
           >
             <Card className="overflow-hidden">
               <CardContent className="p-6 md:p-8">
-                <p className="text-base md:text-lg font-medium mb-4 leading-relaxed break-words">{q.q}</p>
+                <p className="text-base md:text-lg font-medium mb-4 leading-relaxed break-words"><MathText text={q.q} /></p>
                 {q.img && (
                   <div className="mb-5">
                     <img
@@ -221,7 +229,8 @@ export default function TryoutRunnerPage() {
                   </div>
                 )}
                 <div className="space-y-2">
-                  {q.opts.map((opt, j) => {
+                  {q.opts.map((o, j) => {
+                    const opt = normalizeOpt(o);
                     const selected = answers[current] === j;
                     return (
                       <button
@@ -239,7 +248,12 @@ export default function TryoutRunnerPage() {
                         }`}>
                           {String.fromCharCode(65 + j)}
                         </span>
-                        <span className="flex-1 min-w-0 break-words">{opt}</span>
+                        <span className="flex-1 min-w-0 break-words">
+                          <MathText text={opt.text} />
+                          {opt.img && (
+                            <img src={opt.img} alt={`Opsi ${String.fromCharCode(65 + j)}`} className="mt-1.5 max-h-32 rounded-md border object-contain" />
+                          )}
+                        </span>
                       </button>
                     );
                   })}

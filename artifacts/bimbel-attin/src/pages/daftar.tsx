@@ -21,8 +21,19 @@ import {
 } from "@workspace/api-client-react";
 import { CheckCircle2, MessageSquare, Tag } from "lucide-react";
 
-const grades = ["Kelas 7", "Kelas 8", "Kelas 9", "Kelas 10", "Kelas 11", "Kelas 12", "Alumni"];
-const programs = ["Reguler", "Intensif"];
+const grades = [
+  "Kelas 1", "Kelas 2", "Kelas 3", "Kelas 4", "Kelas 5", "Kelas 6",
+  "Kelas 7", "Kelas 8", "Kelas 9", "Kelas 10", "Kelas 11", "Kelas 12", "Alumni",
+];
+
+function programsForGrade(grade: string): string[] {
+  const num = Number(grade.replace(/\D/g, ""));
+  if (grade === "Alumni") return ["Intensif"];
+  if (num >= 1 && num <= 3) return ["Calistung"];
+  if (num >= 4 && num <= 11) return ["Reguler"];
+  if (num === 12) return ["Reguler", "Intensif"];
+  return ["Calistung", "Reguler", "Intensif"];
+}
 
 export default function DaftarPage() {
   const { data: branches = [] } = useListBranches();
@@ -32,6 +43,7 @@ export default function DaftarPage() {
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [parentPhone, setParentPhone] = useState("");
   const [email, setEmail] = useState("");
   const [school, setSchool] = useState("");
   const [grade, setGrade] = useState("");
@@ -64,6 +76,7 @@ export default function DaftarPage() {
         data: {
           name,
           phone,
+          parentPhone: parentPhone || null,
           email: email || null,
           school: school || null,
           grade: grade || null,
@@ -76,7 +89,7 @@ export default function DaftarPage() {
       },
       {
         onSuccess: () => {
-          const text = `Halo ${selectedBranch.name},%0A%0ASaya ingin mendaftar di Bimbel Attin:%0A%0ANama: ${name}%0AHP: ${phone}%0ASekolah: ${school}%0AKelas: ${grade}%0AProgram: ${program}${
+          const text = `Halo ${selectedBranch.name},%0A%0ASaya ingin mendaftar di Bimbel Attin:%0A%0ANama: ${name}%0AHP: ${phone}%0AHP Orang Tua: ${parentPhone || "-"}%0ASekolah: ${school}%0AKelas: ${grade}%0AProgram: ${program}${
             validation?.valid ? `%0AKode Diskon: ${trimmedCode} (Rp ${(validation.pct ?? 0).toLocaleString("id-ID")})` : ""
           }%0APesan: ${encodeURIComponent(message || "-")}`;
           const url = selectedBranch.phone
@@ -140,38 +153,54 @@ export default function DaftarPage() {
                   <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="phone">No. WhatsApp *</Label>
+                  <Label htmlFor="phone">No. WhatsApp Siswa *</Label>
                   <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="08xxxxxxxxxx" />
                 </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Label htmlFor="parentPhone">No. WhatsApp Orang Tua</Label>
+                  <Input id="parentPhone" value={parentPhone} onChange={(e) => setParentPhone(e.target.value)} placeholder="08xxxxxxxxxx" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="school">Asal Sekolah</Label>
-                  <Input id="school" value={school} onChange={(e) => setSchool(e.target.value)} />
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
+                  <Label htmlFor="school">Asal Sekolah</Label>
+                  <Input id="school" value={school} onChange={(e) => setSchool(e.target.value)} />
+                </div>
+                <div className="space-y-2">
                   <Label>Kelas</Label>
-                  <Select value={grade} onValueChange={setGrade}>
+                  <Select
+                    value={grade}
+                    onValueChange={(g) => {
+                      setGrade(g);
+                      const opts = programsForGrade(g);
+                      setProgram(opts.length === 1 ? opts[0] : "");
+                    }}
+                  >
                     <SelectTrigger><SelectValue placeholder="Pilih kelas" /></SelectTrigger>
                     <SelectContent>
                       {grades.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Program *</Label>
                   <Select value={program} onValueChange={setProgram} required>
                     <SelectTrigger><SelectValue placeholder="Pilih program" /></SelectTrigger>
                     <SelectContent>
-                      {programs.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                      {(grade ? programsForGrade(grade) : ["Calistung", "Reguler", "Intensif"]).map((p) => (
+                        <SelectItem key={p} value={p}>{p}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

@@ -23,7 +23,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 /* ─────────────────────── Types ─────────────────────── */
 type RegRow = {
-  id: number; name: string; phone: string; email?: string | null;
+  id: number; name: string; phone: string; parentPhone?: string | null; email?: string | null;
   school?: string | null; grade?: string | null; program: string; branch: string;
   branchId?: number | null; status: string; discCode?: string | null;
   discPct: number; createdAt: string;
@@ -98,6 +98,10 @@ function buildWaReceiptMsg(reg: RegRow, entry: HistoryEntry, remaining: number) 
 function buildWaUrl(phone: string, msg: string) {
   const clean = phone.replace(/\D/g,"").replace(/^0/,"62");
   return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
+}
+function openWaToBoth(reg: RegRow, msg: string) {
+  if (reg.phone) window.open(buildWaUrl(reg.phone, msg), "_blank");
+  if (reg.parentPhone) window.open(buildWaUrl(reg.parentPhone, msg), "_blank");
 }
 
 function printKwitansi(reg: RegRow, payment: PaymentRow, entry: HistoryEntry, remaining: number) {
@@ -309,25 +313,34 @@ function DownloadPanel({ regsWithPay, branches, onClose }: {
     }));
   }
 
-  function download() {
+  async function download() {
     let rows = regsWithPay;
     if (opts.branchId!=="all") rows = rows.filter((r) => String(r.reg.branchId)===opts.branchId);
     if (opts.program!=="all") rows = rows.filter((r) => r.reg.program===opts.program);
     if (opts.payStatus!=="all") rows = rows.filter((r) => r.payment?.status===opts.payStatus);
-    const headers = ["Nama","Sekolah","Kelas","Program","Cabang","Status Daftar","Kode Voucher","Biaya Program","Voucher","Dibayar","Sisa","Status Bayar","Jatuh Tempo"];
-    const csvRows = rows.map(({ reg, payment }) => {
+    const headers = ["Nama","No. HP","No. HP Orang Tua","Sekolah","Kelas","Program","Cabang","Status Daftar","Kode Voucher","Biaya Program","Voucher","Dibayar","Sisa","Status Bayar","Jatuh Tempo"];
+    const dataRows = rows.map(({ reg, payment }) => {
       const rem = payment ? Math.max(0, payment.programCost - payment.voucherAmount - payment.totalPaid) : 0;
       return [
-        reg.name, reg.school??"", reg.grade??"", reg.program, reg.branch, reg.status,
+        reg.name, reg.phone, reg.parentPhone??"", reg.school??"", reg.grade??"", reg.program, reg.branch, reg.status,
         payment?.voucherCode??"", payment?.programCost??"", payment?.voucherAmount??"",
         payment?.totalPaid??"", rem, payment?.status??"", payment?.dueDate??"",
       ];
     });
-    const csv = [headers,...csvRows].map((r) => r.map((c) => `"${c??""}"`).join(",")).join("\n");
-    const a = document.createElement("a");
-    a.href = "data:text/csv;charset=utf-8,"+encodeURIComponent("\uFEFF"+csv);
-    a.download = `data_siswa_${new Date().toISOString().slice(0,10)}.csv`;
-    a.click();
+    const filename = `data_siswa_${new Date().toISOString().slice(0,10)}`;
+    if (opts.format === "excel") {
+      const XLSX = await import("xlsx");
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data Siswa");
+      XLSX.writeFile(wb, `${filename}.xlsx`);
+    } else {
+      const csv = [headers,...dataRows].map((r) => r.map((c) => `"${c??""}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = "data:text/csv;charset=utf-8,"+encodeURIComponent("\uFEFF"+csv);
+      a.download = `${filename}.csv`;
+      a.click();
+    }
     onClose();
   }
 
@@ -498,7 +511,7 @@ function PaymentCard({
       toast({ title: `Cicilan ke-${entry.installmentNo} berhasil disimpan` });
       if (sendWa && reg.phone) {
         const newRemaining = Math.max(0, programCost - voucherAmt - updPay.totalPaid);
-        window.open(buildWaUrl(reg.phone, buildWaReceiptMsg(reg, entry, newRemaining)), "_blank");
+        openWaToBoth(reg, buildWaReceiptMsg(reg, entry, newRemaining));
       }
     } catch {
       toast({ title: "Gagal menambahkan cicilan", variant: "destructive" });
@@ -509,7 +522,7 @@ function PaymentCard({
 
   function handleKirimPenagihan() {
     if (!reg.phone || !payment) return;
-    window.open(buildWaUrl(reg.phone, buildWaPenagihanMsg(reg.name, remaining, payment.invoiceNo)), "_blank");
+    openWaToBoth(reg, buildWaPenagihanMsg(reg.name, remaining, payment.invoiceNo));
   }
 
   return (
@@ -729,7 +742,7 @@ function PaymentCard({
                                       {reg.phone && (
                                         <button title="Kirim WA Bukti"
                                           className="h-7 w-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground"
-                                          onClick={() => window.open(buildWaUrl(reg.phone, buildWaReceiptMsg(reg, entry, entryRemaining)), "_blank")}>
+                                          onClick={() => openWaToBoth(reg, buildWaReceiptMsg(reg, entry, entryRemaining))}>
                                           <MessageSquare className="w-3.5 h-3.5"/>
                                         </button>
                                       )}
