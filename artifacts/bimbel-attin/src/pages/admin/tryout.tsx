@@ -186,13 +186,15 @@ function TryoutForm({ initialId, onClose }: { initialId: number | null; onClose:
         </div>
         <div>
           <Label>Mata Pelajaran</Label>
-          <Select value={form.subject || "none"} onValueChange={(v) => setForm({ ...form, subject: v === "none" ? "" : v })}>
-            <SelectTrigger><SelectValue placeholder="Pilih mapel" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Tidak ditentukan</SelectItem>
-              {SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <Input
+            list="subject-suggestions"
+            value={form.subject}
+            onChange={(e) => setForm({ ...form, subject: e.target.value })}
+            placeholder="mis: Matematika, Fisika, TPS, dll"
+          />
+          <datalist id="subject-suggestions">
+            {SUBJECTS.map((s) => <option key={s} value={s} />)}
+          </datalist>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">

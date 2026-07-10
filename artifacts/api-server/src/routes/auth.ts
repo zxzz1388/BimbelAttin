@@ -1,22 +1,35 @@
 import { Router, type IRouter } from "express";
-import { db, branchesTable, marketingTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, branchesTable, marketingTable, siteConfigTable } from "@workspace/db";
+import { eq, inArray } from "drizzle-orm";
 import { AdminLoginBody, AdminLoginResponse } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
-const SUPER_USERNAME = "admin";
-const SUPER_PASSWORD = "admin123";
+const DEFAULT_SUPER_USERNAME = "admin";
+const DEFAULT_SUPER_PASSWORD = "admin123";
+
+async function getSuperCredentials(): Promise<{ username: string; password: string }> {
+  const rows = await db
+    .select()
+    .from(siteConfigTable)
+    .where(inArray(siteConfigTable.key, ["super_username", "super_password"]));
+  const map = new Map(rows.map((r) => [r.key, r.value]));
+  return {
+    username: map.get("super_username") ?? DEFAULT_SUPER_USERNAME,
+    password: map.get("super_password") ?? DEFAULT_SUPER_PASSWORD,
+  };
+}
 
 router.post("/auth/login", async (req, res) => {
   const body = AdminLoginBody.parse(req.body);
 
-  if (body.username === SUPER_USERNAME && body.password === SUPER_PASSWORD) {
+  const superCreds = await getSuperCredentials();
+  if (body.username === superCreds.username && body.password === superCreds.password) {
     const data = AdminLoginResponse.parse({
       role: "super",
       branchId: null,
       branchName: null,
-      username: SUPER_USERNAME,
+      username: superCreds.username,
       discCode: null,
       marketingName: null,
     });
