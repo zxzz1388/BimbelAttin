@@ -387,6 +387,24 @@ paths:
         "204":
           description: Deleted
 
+  /registrations/bulk-delete:
+    post:
+      operationId: bulkDeleteRegistrations
+      tags: [registrations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkDeleteRegistrationsInput"
+      responses:
+        "200":
+          description: Deleted count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkDeleteRegistrationsResult"
+
   /videos:
     get:
       operationId: listVideos
@@ -945,6 +963,24 @@ components:
         status:
           type: string
       required: [status]
+
+    BulkDeleteRegistrationsInput:
+      type: object
+      properties:
+        branchId:
+          type: integer
+          nullable: true
+        discCode:
+          type: string
+          nullable: true
+      additionalProperties: false
+
+    BulkDeleteRegistrationsResult:
+      type: object
+      properties:
+        deleted:
+          type: integer
+      required: [deleted]
 
     Video:
       type: object

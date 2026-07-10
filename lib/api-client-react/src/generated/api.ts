@@ -22,6 +22,8 @@ import type {
   AppInput,
   Branch,
   BranchInput,
+  BulkDeleteRegistrationsInput,
+  BulkDeleteRegistrationsResult,
   Discount,
   DiscountInput,
   DiscountValidation,
@@ -1662,6 +1664,90 @@ export const useDeleteRegistration = <
   TContext
 > => {
   return useMutation(getDeleteRegistrationMutationOptions(options));
+};
+
+export const getBulkDeleteRegistrationsUrl = () => {
+  return `/api/registrations/bulk-delete`;
+};
+
+export const bulkDeleteRegistrations = async (
+  bulkDeleteRegistrationsInput: BulkDeleteRegistrationsInput,
+  options?: RequestInit,
+): Promise<BulkDeleteRegistrationsResult> => {
+  return customFetch<BulkDeleteRegistrationsResult>(
+    getBulkDeleteRegistrationsUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(bulkDeleteRegistrationsInput),
+    },
+  );
+};
+
+export const getBulkDeleteRegistrationsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bulkDeleteRegistrations>>,
+    TError,
+    { data: BodyType<BulkDeleteRegistrationsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bulkDeleteRegistrations>>,
+  TError,
+  { data: BodyType<BulkDeleteRegistrationsInput> },
+  TContext
+> => {
+  const mutationKey = ["bulkDeleteRegistrations"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bulkDeleteRegistrations>>,
+    { data: BodyType<BulkDeleteRegistrationsInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return bulkDeleteRegistrations(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type BulkDeleteRegistrationsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof bulkDeleteRegistrations>>
+>;
+export type BulkDeleteRegistrationsMutationBody =
+  BodyType<BulkDeleteRegistrationsInput>;
+export type BulkDeleteRegistrationsMutationError = ErrorType<unknown>;
+
+export const useBulkDeleteRegistrations = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bulkDeleteRegistrations>>,
+    TError,
+    { data: BodyType<BulkDeleteRegistrationsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof bulkDeleteRegistrations>>,
+  TError,
+  { data: BodyType<BulkDeleteRegistrationsInput> },
+  TContext
+> => {
+  return useMutation(getBulkDeleteRegistrationsMutationOptions(options));
 };
 
 export const getListVideosUrl = () => {

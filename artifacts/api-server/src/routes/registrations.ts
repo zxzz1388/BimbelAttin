@@ -7,6 +7,8 @@ import {
   CreateRegistrationBody,
   UpdateRegistrationBody,
   UpdateRegistrationResponse,
+  BulkDeleteRegistrationsInput,
+  BulkDeleteRegistrationsResult,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -101,6 +103,21 @@ router.delete("/registrations/:id", async (req, res) => {
   const id = Number(req.params.id);
   await db.delete(registrationsTable).where(eq(registrationsTable.id, id));
   res.status(204).send();
+});
+
+router.post("/registrations/bulk-delete", async (req, res) => {
+  const body = BulkDeleteRegistrationsInput.parse(req.body);
+  const conditions = [];
+  if (body.branchId !== undefined && body.branchId !== null) {
+    conditions.push(eq(registrationsTable.branchId, body.branchId));
+  }
+  if (body.discCode) {
+    conditions.push(eq(registrationsTable.discCode, body.discCode));
+  }
+  const where = conditions.length ? and(...conditions) : undefined;
+  const deletedRows = await db.delete(registrationsTable).where(where).returning();
+  const data = BulkDeleteRegistrationsResult.parse({ deleted: deletedRows.length });
+  res.json(data);
 });
 
 export default router;

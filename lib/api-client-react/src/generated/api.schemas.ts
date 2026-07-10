@@ -116,6 +116,15 @@ export interface RegistrationStatusInput {
   status: string;
 }
 
+export interface BulkDeleteRegistrationsInput {
+  branchId?: number | null;
+  discCode?: string | null;
+}
+
+export interface BulkDeleteRegistrationsResult {
+  deleted: number;
+}
+
 export interface Video {
   id: number;
   title: string;

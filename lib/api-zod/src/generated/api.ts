@@ -304,6 +304,15 @@ export const DeleteRegistrationParams = zod.object({
   id: zod.coerce.number(),
 });
 
+export const BulkDeleteRegistrationsBody = zod.object({
+  branchId: zod.number().nullish(),
+  discCode: zod.string().nullish(),
+});
+
+export const BulkDeleteRegistrationsResponse = zod.object({
+  deleted: zod.number(),
+});
+
 export const ListVideosResponseItem = zod.object({
   id: zod.number(),
   title: zod.string(),

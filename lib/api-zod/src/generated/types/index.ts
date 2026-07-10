@@ -11,6 +11,8 @@ export * from "./app";
 export * from "./appInput";
 export * from "./branch";
 export * from "./branchInput";
+export * from "./bulkDeleteRegistrationsInput";
+export * from "./bulkDeleteRegistrationsResult";
 export * from "./discount";
 export * from "./discountInput";
 export * from "./discountValidation";
