@@ -89,19 +89,26 @@ function regStatusBadge(s: string) {
   if (s==="Ditolak") return <Badge variant="destructive" className="text-[10px] px-2">Ditolak</Badge>;
   return <Badge variant="secondary" className="text-[10px] px-2">Baru</Badge>;
 }
-function buildWaPenagihanMsg(name: string, remaining: number, invoiceNo: string) {
-  return `Halo ${name} berikut informasi tagihan bimbel Anda:\n\nNo. Kwitansi: ${invoiceNo}\nSisa Pembayaran: ${formatRp(remaining)}\n\nUntuk kelancaran dalam Pembelajaran Silahkan melakukan pembayaran sesuai jadwal yang ditentukan.\n\nTerimakasih \n\n( Bimbel Attin )`;
+function buildWaPenagihanMsg(reg: RegRow, payment: PaymentRow, remaining: number, target: "siswa"|"orangtua") {
+  const sapaan = target === "orangtua"
+    ? `Yth. Bapak/Ibu Orang Tua/Wali dari ${reg.name}`
+    : `Yth. Sdr/i ${reg.name}`;
+  return `${sapaan},\n\nDengan hormat, kami dari Bimbel Attin Indonesia bermaksud menyampaikan informasi tagihan pembayaran bimbingan belajar dengan rincian sebagai berikut:\n\nNama Siswa: ${reg.name}\nKelas: ${reg.grade??"—"}\nProgram: ${reg.program}\nCabang: ${reg.branch.toUpperCase()}\nNo. Invoice/Kwitansi: ${payment.invoiceNo}\nBiaya Program: ${formatRp(payment.programCost)}\nTotal Dibayar: ${formatRp(payment.totalPaid)}\nSisa Pembayaran: ${formatRp(remaining)}\nJatuh Tempo: ${formatDate(payment.dueDate)}\n\nKami mohon kesediaan Bapak/Ibu/Sdr untuk dapat menyelesaikan sisa pembayaran tersebut sesuai dengan jadwal yang telah ditentukan, guna mendukung kelancaran proses pembelajaran.\n\nApabila pembayaran telah dilakukan, mohon konfirmasi kepada admin cabang agar dapat segera kami perbarui pada sistem kami.\n\nAtas perhatian dan kerja sama yang diberikan, kami sampaikan terima kasih.\n\nHormat kami,\nAdmin Bimbel Attin Indonesia`;
 }
-function buildWaReceiptMsg(reg: RegRow, entry: HistoryEntry, remaining: number) {
-  return `Halo ${reg.name}, berikut bukti pembayaran bimbel Anda:\n\nNo. Kwitansi: ${entry.kwitansiNo}\nTanggal: ${formatDateLong(entry.createdAt)}\nProgram: ${reg.program}\nCicilan Ke: ${entry.installmentNo}\nJumlah Dibayar: ${formatRp(entry.amount)}\nSisa Pembayaran: ${formatRp(remaining)}\n\nTerimakasih atas pembayaran Anda.\n\n( Bimbel Attin )`;
+function buildWaReceiptMsg(reg: RegRow, entry: HistoryEntry, remaining: number, target: "siswa"|"orangtua") {
+  const sapaan = target === "orangtua"
+    ? `Yth. Bapak/Ibu Orang Tua/Wali dari ${reg.name}`
+    : `Yth. Sdr/i ${reg.name}`;
+  const statusLunas = remaining <= 0;
+  return `${sapaan},\n\nDengan hormat, kami dari Bimbel Attin Indonesia menyampaikan konfirmasi dan bukti pembayaran bimbingan belajar dengan rincian sebagai berikut:\n\nNo. Kwitansi: ${entry.kwitansiNo}\nTanggal Pembayaran: ${formatDateLong(entry.createdAt)}\nNama Siswa: ${reg.name}\nKelas: ${reg.grade??"—"}\nProgram: ${reg.program}\nCabang: ${reg.branch.toUpperCase()}\nPembayaran Ke: ${entry.installmentNo}\nMetode Pembayaran: ${entry.paymentMethod??"—"}\nJumlah Dibayar: ${formatRp(entry.amount)}\nSisa Pembayaran: ${formatRp(remaining)}\nStatus: ${statusLunas ? "LUNAS" : "CICILAN"}\n\nBukti pembayaran ini merupakan konfirmasi resmi dari kami dan mohon untuk disimpan sebagai bukti transaksi yang sah.\n\nAtas kepercayaan Bapak/Ibu/Sdr kepada Bimbel Attin Indonesia, kami sampaikan terima kasih.\n\nHormat kami,\nAdmin Bimbel Attin Indonesia`;
 }
 function buildWaUrl(phone: string, msg: string) {
   const clean = phone.replace(/\D/g,"").replace(/^0/,"62");
   return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
 }
-function openWaToBoth(reg: RegRow, msg: string) {
-  if (reg.phone) window.open(buildWaUrl(reg.phone, msg), "_blank");
-  if (reg.parentPhone) window.open(buildWaUrl(reg.parentPhone, msg), "_blank");
+function openWaTo(reg: RegRow, msg: (target: "siswa"|"orangtua") => string, target: "siswa"|"orangtua"|"keduanya") {
+  if (target !== "orangtua" && reg.phone) window.open(buildWaUrl(reg.phone, msg("siswa")), "_blank");
+  if (target !== "siswa" && reg.parentPhone) window.open(buildWaUrl(reg.parentPhone, msg("orangtua")), "_blank");
 }
 
 function printKwitansi(reg: RegRow, payment: PaymentRow, entry: HistoryEntry, remaining: number) {
@@ -420,6 +427,57 @@ function DownloadPanel({ regsWithPay, branches, onClose }: {
   );
 }
 
+/* ─────────────────────── WA Target Menu ─────────────────────── */
+function WaTargetMenu({
+  reg, onSend, label, icon, className, style, disabled, iconOnly,
+}: {
+  reg: RegRow; onSend: (target: "siswa"|"orangtua"|"keduanya") => void;
+  label?: string; icon?: ReactNode; className?: string; style?: React.CSSProperties;
+  disabled?: boolean; iconOnly?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const hasStudent = !!reg.phone;
+  const hasParent = !!reg.parentPhone;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {iconOnly ? (
+          <button title={label ?? "Kirim WA"} disabled={disabled}
+            className={className ?? "h-7 w-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-40"}>
+            {icon}
+          </button>
+        ) : (
+          <Button size="sm" disabled={disabled} className={className} style={style}>
+            {icon}{label}
+          </Button>
+        )}
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-56 p-1.5">
+        <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-2 pt-1 pb-1.5">Kirim WA ke</p>
+        <button disabled={!hasStudent}
+          className="w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed"
+          onClick={() => { onSend("siswa"); setOpen(false); }}>
+          <MessageSquare className="w-3.5 h-3.5 shrink-0"/>
+          <span className="flex-1">Siswa {!hasStudent && "(no. HP kosong)"}</span>
+        </button>
+        <button disabled={!hasParent}
+          className="w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed"
+          onClick={() => { onSend("orangtua"); setOpen(false); }}>
+          <MessageSquare className="w-3.5 h-3.5 shrink-0"/>
+          <span className="flex-1">Orang Tua {!hasParent && "(no. HP kosong)"}</span>
+        </button>
+        <button disabled={!hasStudent && !hasParent}
+          className="w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-md text-sm hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed"
+          onClick={() => { onSend("keduanya"); setOpen(false); }}>
+          <Send className="w-3.5 h-3.5 shrink-0"/>
+          <span className="flex-1">Siswa &amp; Orang Tua</span>
+        </button>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 /* ─────────────────────── Section helpers ─────────────────────── */
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
@@ -488,7 +546,7 @@ function PaymentCard({
 
   function copy(text: string) { navigator.clipboard.writeText(text).catch(() => {}); }
 
-  async function handleAddCicilan(sendWa = false) {
+  async function handleAddCicilan(sendTarget?: "siswa"|"orangtua"|"keduanya") {
     if (!payment) return;
     const amount = Number(cicilanAmount);
     if (!amount || amount <= 0) {
@@ -509,9 +567,9 @@ function PaymentCard({
       setCicilanAmount("");
       setCicilanNotes("");
       toast({ title: `Cicilan ke-${entry.installmentNo} berhasil disimpan` });
-      if (sendWa && reg.phone) {
+      if (sendTarget) {
         const newRemaining = Math.max(0, programCost - voucherAmt - updPay.totalPaid);
-        openWaToBoth(reg, buildWaReceiptMsg(reg, entry, newRemaining));
+        openWaTo(reg, (t) => buildWaReceiptMsg(reg, entry, newRemaining, t), sendTarget);
       }
     } catch {
       toast({ title: "Gagal menambahkan cicilan", variant: "destructive" });
@@ -520,9 +578,9 @@ function PaymentCard({
     }
   }
 
-  function handleKirimPenagihan() {
-    if (!reg.phone || !payment) return;
-    openWaToBoth(reg, buildWaPenagihanMsg(reg.name, remaining, payment.invoiceNo));
+  function handleKirimPenagihan(target: "siswa"|"orangtua"|"keduanya") {
+    if (!payment) return;
+    openWaTo(reg, (t) => buildWaPenagihanMsg(reg, payment, remaining, t), target);
   }
 
   return (
@@ -674,28 +732,25 @@ function PaymentCard({
                             onChange={(e) => setCicilanNotes(e.target.value)}/>
                         </FieldWrap>
                         <div className="flex gap-2 flex-wrap">
-                          {remaining > 0 && reg.phone && (
-                            <Button variant="outline" size="sm"
-                              className="h-9 gap-1.5 text-xs border-orange-500/50 text-orange-400 hover:bg-orange-500/10"
-                              onClick={handleKirimPenagihan}>
-                              <Send className="w-3.5 h-3.5"/> Kirim Penagihan
-                            </Button>
+                          {remaining > 0 && (reg.phone || reg.parentPhone) && (
+                            <WaTargetMenu reg={reg} onSend={handleKirimPenagihan}
+                              icon={<Send className="w-3.5 h-3.5"/>} label="Kirim Penagihan"
+                              className="h-9 gap-1.5 text-xs border border-orange-500/50 text-orange-400 hover:bg-orange-500/10 bg-transparent"/>
                           )}
                           <Button size="sm" className="h-9 gap-1.5 text-xs flex-1"
                             style={{background:"linear-gradient(135deg,#16a34a,#15803d)"}}
                             disabled={addingCicilan || !cicilanAmount}
-                            onClick={() => handleAddCicilan(false)}>
+                            onClick={() => handleAddCicilan()}>
                             <Plus className="w-3.5 h-3.5"/>
                             {addingCicilan ? "Menyimpan..." : "Tambah Cicilan"}
                           </Button>
-                          {reg.phone && (
-                            <Button size="sm" className="h-9 gap-1.5 text-xs flex-1"
-                              style={{background:"linear-gradient(135deg,#25D366,#128C7E)"}}
+                          {(reg.phone || reg.parentPhone) && (
+                            <WaTargetMenu reg={reg} onSend={(t) => handleAddCicilan(t)}
+                              icon={<MessageSquare className="w-3.5 h-3.5"/>}
+                              label={addingCicilan ? "..." : "Simpan & Kirim WA"}
                               disabled={addingCicilan || !cicilanAmount}
-                              onClick={() => handleAddCicilan(true)}>
-                              <MessageSquare className="w-3.5 h-3.5"/>
-                              {addingCicilan ? "..." : "Simpan & Kirim WA"}
-                            </Button>
+                              className="h-9 gap-1.5 text-xs flex-1"
+                              style={{background:"linear-gradient(135deg,#25D366,#128C7E)"}}/>
                           )}
                         </div>
                       </>
@@ -739,12 +794,10 @@ function PaymentCard({
                                         onClick={() => printKwitansi(reg, payment!, entry, entryRemaining)}>
                                         <Printer className="w-3.5 h-3.5"/>
                                       </button>
-                                      {reg.phone && (
-                                        <button title="Kirim WA Bukti"
-                                          className="h-7 w-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground"
-                                          onClick={() => openWaToBoth(reg, buildWaReceiptMsg(reg, entry, entryRemaining))}>
-                                          <MessageSquare className="w-3.5 h-3.5"/>
-                                        </button>
+                                      {(reg.phone || reg.parentPhone) && (
+                                        <WaTargetMenu reg={reg} iconOnly label="Kirim WA Bukti"
+                                          icon={<MessageSquare className="w-3.5 h-3.5"/>}
+                                          onSend={(t) => openWaTo(reg, (tt) => buildWaReceiptMsg(reg, entry, entryRemaining, tt), t)}/>
                                       )}
                                       <button title="Salin No. Kwitansi"
                                         className="h-7 w-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground"
